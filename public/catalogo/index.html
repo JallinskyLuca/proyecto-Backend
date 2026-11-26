@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1d61e7" />
+    <meta
+      name="description"
+      content="Explorá componentes, periféricos y electrónica en GEB Hardware. Encontrá el próximo producto para tu equipo."
+    />
+    <title>GEB HARDWARE — Catálogo de productos informáticos</title>
+    <link
+      rel="icon"
+      href="./assets/branding/favicon-geb.png"
+      type="image/png"
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/manrope-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#productos">Ir a los productos</a>
+    <header class="site-header">
+      <div class="header-content container">
+        <a class="brand" href="./" aria-label="GEB Hardware, inicio">
+          <img
+            class="brand-mark geb-mark"
+            src="./assets/branding/favicon-geb.png"
+            alt=""
+            width="44"
+            height="44"
+          />
+          <span>GEB<span class="brand-descriptor">HARDWARE</span></span>
+        </a>
+        <nav class="main-nav" aria-label="Navegación principal">
+          <button
+            type="button"
+            data-action="catalog"
+            class="nav-link is-active"
+            id="nav-catalog"
+          >
+            Catálogo
+          </button>
+          <button
+            type="button"
+            class="nav-link"
+            data-action="armador"
+            id="nav-builder"
+          >
+            Armador de PC
+          </button>
+          <button
+            type="button"
+            data-action="admin"
+            class="nav-link"
+            id="nav-admin"
+            hidden
+          >
+            Administración
+          </button>
+        </nav>
+        <form class="search-form" id="search-form" role="search">
+          <label class="sr-only" for="search-input">Buscar productos</label>
+          <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" />
+            <path d="m16 16 5 5" />
+          </svg>
+          <input
+            id="search-input"
+            name="buscar"
+            type="search"
+            placeholder="¿Qué estás buscando?"
+            maxlength="100"
+            autocomplete="off"
+          />
+          <button type="submit">Buscar</button>
+        </form>
+        <button
+          class="account-button"
+          type="button"
+          id="account-button"
+          aria-haspopup="dialog"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21v-2a7.5 7.5 0 0 1 15 0v2" />
+          </svg>
+          <span id="account-label">Ingresar</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero container" id="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="hero-label"></span>
+          <!-- <span class="status-dot"></span> Componentes, periféricos y
+            electrónica -->
+          <h1 id="hero-title">Tu tienda de<br />Informatica.</h1>
+          <p>
+            Encontrá lo que necesitás para trabajar, jugar o darle vida a tu
+            próximo proyecto.
+          </p>
+          <a class="button primary" href="#productos"
+            >Explorar productos
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7 10 5 5 5-5" /></svg
+          ></a>
+          <button
+            class="button secondary builder-hero-button"
+            type="button"
+            data-action="armador"
+          >
+            Armar mi PC
+          </button>
+        </div>
+        <img
+          class="hero-art"
+          src="./assets/hero.svg"
+          alt="Ilustración de un teclado, auriculares y componentes informáticos"
+          width="1000"
+          height="600"
+          fetchpriority="high"
+        />
+      </section>
+
+      <section
+        class="catalog-section container"
+        id="productos"
+        aria-labelledby="catalog-title"
+      >
+        <div class="catalog-heading">
+          <div>
+            <h2 id="catalog-title" tabindex="-1">
+              Encontrá tu próximo producto
+            </h2>
+            <p id="results-summary" class="muted" aria-live="polite">
+              Cargando catálogo…
+            </p>
+          </div>
+          <button
+            class="button primary"
+            type="button"
+            id="create-product"
+            hidden
+          >
+            <span aria-hidden="true">＋</span> Agregar producto
+          </button>
+        </div>
+        <div class="catalog-layout">
+          <div class="admin-tools" id="admin-tools" hidden>
+            <button
+              class="button secondary"
+              type="button"
+              id="manage-categories"
+            >
+              Gestionar categorías
+            </button>
+            <label class="check-label"
+              ><input type="checkbox" id="include-inactive" /> Mostrar también
+              productos inactivos</label
+            >
+          </div>
+          <aside class="filters" aria-label="Filtros de productos">
+            <div class="filter-heading">
+              <h3>Filtrar productos</h3>
+              <button type="button" class="text-button" id="clear-filters">
+                Limpiar
+              </button>
+            </div>
+            <fieldset class="category-fieldset">
+              <legend>Categoría</legend>
+              <div id="category-options">
+                <p class="muted small">Cargando categorías…</p>
+              </div>
+            </fieldset>
+            <form id="price-form" novalidate>
+              <fieldset>
+                <legend>Precio</legend>
+                <div class="price-fields">
+                  <div>
+                    <label for="min-price">Desde</label>
+                    <div class="money-input">
+                      <span aria-hidden="true">$</span
+                      ><input
+                        id="min-price"
+                        name="precioMin"
+                        type="number"
+                        min="0"
+                        step="any"
+                        inputmode="decimal"
+                        placeholder="0"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label for="max-price">Hasta</label>
+                    <div class="money-input">
+                      <span aria-hidden="true">$</span
+                      ><input
+                        id="max-price"
+                        name="precioMax"
+                        type="number"
+                        min="0"
+                        step="any"
+                        inputmode="decimal"
+                        placeholder="Sin límite"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <p class="field-error" id="price-error" role="alert" hidden></p>
+                <button type="submit" class="button secondary full-width">
+                  Aplicar precio
+                </button>
+              </fieldset>
+            </form>
+            <div class="filter-note">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 11v6M12 7v.1" />
+              </svg>
+              <p>Explorá el catálogo sin crear una cuenta.</p>
+            </div>
+          </aside>
+          <div class="catalog-main">
+            <div class="catalog-toolbar">
+              <div
+                id="active-filters"
+                class="active-filters"
+                aria-label="Filtros activos"
+              ></div>
+              <div class="sort-control">
+                <label for="sort-select">Ordenar por</label
+                ><select id="sort-select">
+                  <option value="nombre_asc">Nombre: A a Z</option>
+                  <option value="precio_asc">Menor precio</option>
+                  <option value="precio_desc">Mayor precio</option>
+                  <option value="id_desc">Más recientes</option>
+                </select>
+              </div>
+            </div>
+            <div id="catalog-content" aria-busy="true"></div>
+            <nav
+              class="pagination"
+              id="pagination"
+              aria-label="Páginas del catálogo"
+              hidden
+            ></nav>
+          </div>
+        </div>
+      </section>
+      <section
+        id="armador"
+        class="builder-section container"
+        aria-labelledby="builder-title"
+        hidden
+      >
+        <button type="button" class="text-button" data-action="catalog">
+          Volver al catálogo
+        </button>
+        <div class="builder-heading">
+          <div>
+            <h1 id="builder-title" tabindex="-1">Armá la base de tu PC.</h1>
+            <p>
+              Elegí un procesador, una motherboard y memoria RAM. Comprobamos
+              sus fichas y consultamos los precios actuales por vos.
+            </p>
+          </div>
+          <img src="./assets/motherboard.svg" alt="" width="160" height="117" />
+        </div>
+        <div
+          id="builder-load-error"
+          class="form-alert"
+          role="alert"
+          hidden
+        ></div>
+        <div class="builder-layout">
+          <form id="builder-form" novalidate>
+            <div class="builder-step">
+              <span class="builder-step-number" aria-hidden="true">1</span>
+              <div class="field">
+                <label for="builder-cpu">Procesador</label
+                ><select id="builder-cpu" name="procesadorId" required disabled>
+                  <option value="">Cargando procesadores…</option>
+                </select>
+                <p
+                  class="field-error"
+                  data-builder-error="procesadorId"
+                  hidden
+                ></p>
+                <div id="builder-cpu-preview" class="builder-preview"></div>
+              </div>
+            </div>
+            <div class="builder-step">
+              <span class="builder-step-number" aria-hidden="true">2</span>
+              <div class="field">
+                <label for="builder-mb">Motherboard</label
+                ><select id="builder-mb" name="motherboardId" required disabled>
+                  <option value="">Cargando motherboards…</option>
+                </select>
+                <p
+                  class="field-error"
+                  data-builder-error="motherboardId"
+                  hidden
+                ></p>
+                <div id="builder-mb-preview" class="builder-preview"></div>
+              </div>
+            </div>
+            <div class="builder-step">
+              <span class="builder-step-number" aria-hidden="true">3</span>
+              <div>
+                <div class="field">
+                  <label for="builder-ram">Memoria RAM</label
+                  ><select id="builder-ram" name="memoriaId" required disabled>
+                    <option value="">Cargando memorias…</option>
+                  </select>
+                  <p
+                    class="field-error"
+                    data-builder-error="memoriaId"
+                    hidden
+                  ></p>
+                  <div id="builder-ram-preview" class="builder-preview"></div>
+                </div>
+                <div class="field builder-quantity">
+                  <label for="builder-quantity"
+                    >Unidades del producto de RAM</label
+                  ><input
+                    id="builder-quantity"
+                    name="cantidadMemorias"
+                    type="number"
+                    min="1"
+                    max="8"
+                    step="1"
+                    value="1"
+                    required
+                  />
+                  <p class="field-hint">
+                    Una unidad puede ser un kit de varios módulos. También
+                    comprobamos cuántas ranuras ocupa.
+                  </p>
+                  <p
+                    class="field-error"
+                    data-builder-error="cantidadMemorias"
+                    hidden
+                  ></p>
+                </div>
+              </div>
+            </div>
+            <div class="builder-form-actions">
+              <button
+                id="builder-submit"
+                class="button primary"
+                type="submit"
+                disabled
+              >
+                Comprobar compatibilidad</button
+              ><button id="builder-refresh" class="text-button" type="button">
+                Actualizar opciones
+              </button>
+            </div>
+          </form>
+          <aside
+            class="builder-summary"
+            aria-labelledby="builder-summary-title"
+          >
+            <h2 id="builder-summary-title">Tu selección</h2>
+            <p id="builder-instructions" class="muted">
+              Elegí los tres componentes para consultar compatibilidad, total y
+              disponibilidad.
+            </p>
+            <div id="builder-result" aria-live="polite" hidden></div>
+            <div class="builder-scope-note">
+              <strong>Una comprobación básica</strong>
+              <p>
+                No incluye gabinete, fuente, refrigeración ni otros componentes.
+                Antes de comprar hay que confirmar modelos, soporte de CPU, BIOS
+                y memoria con el fabricante.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <a
+          class="brand footer-brand"
+          href="./"
+          aria-label="GEB Hardware, inicio"
+          ><img
+            class="brand-mark geb-mark"
+            src="./assets/branding/favicon-geb.png"
+            alt=""
+            width="38"
+            height="38"
+          /><span>GEB<span class="brand-descriptor">HARDWARE</span></span></a
+        >
+        <!-- <p>La parte hardware de GEB Soluciones Digitales.</p> -->
+        <!-- <p class="footer-notes">
+          Precios en pesos argentinos. Imágenes ilustrativas.
+        </p> -->
+      </div>
+    </footer>
+
+    <dialog
+      class="dialog auth-dialog"
+      id="auth-dialog"
+      aria-labelledby="auth-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="auth-dialog"
+        aria-label="Cerrar acceso"
+      >
+        ×
+      </button>
+      <div class="dialog-brand geb-dialog-brand" aria-hidden="true">
+        <img
+          class="geb-mark"
+          src="./assets/branding/favicon-geb.png"
+          alt=""
+          width="40"
+          height="40"
+        /><span>GEB <small>HARDWARE</small></span>
+      </div>
+      <h2 id="auth-title">Qué bueno verte</h2>
+      <p class="muted" id="auth-description">
+        Ingresá con tu cuenta para continuar.
+      </p>
+      <div class="auth-tabs" aria-label="Tipo de acceso">
+        <button type="button" id="login-tab" aria-pressed="true">
+          Ingresar</button
+        ><button type="button" id="register-tab" aria-pressed="false">
+          Crear cuenta
+        </button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div class="form-alert" id="auth-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="auth-email">Email</label
+          ><input
+            id="auth-email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            placeholder="tu@email.com"
+            required
+            maxlength="254"
+            autofocus
+          />
+          <p class="field-error" data-error="email" hidden></p>
+        </div>
+        <div class="field">
+          <label for="auth-password">Contraseña</label>
+          <div class="password-field">
+            <input
+              id="auth-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            /><button
+              type="button"
+              id="toggle-password"
+              aria-label="Mostrar contraseña"
+            >
+              Mostrar
+            </button>
+          </div>
+          <p id="password-help" class="field-hint" hidden>
+            Usá al menos 8 caracteres. Las mayúsculas y los espacios cuentan.
+          </p>
+          <p class="field-error" data-error="password" hidden></p>
+        </div>
+        <button
+          type="submit"
+          id="auth-submit"
+          class="button primary full-width"
+        >
+          Ingresar
+        </button>
+      </form>
+      <p class="dialog-note">
+        Podés seguir explorando el catálogo sin iniciar sesión.
+      </p>
+    </dialog>
+
+    <dialog
+      class="dialog account-dialog"
+      id="account-dialog"
+      aria-labelledby="account-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="account-dialog"
+        aria-label="Cerrar cuenta"
+      >
+        ×
+      </button>
+      <div class="account-avatar" aria-hidden="true" id="account-avatar">G</div>
+      <h2 id="account-title">Mi cuenta</h2>
+      <p id="account-email" class="account-email"></p>
+      <p id="account-role" class="role-badge"></p>
+      <button
+        type="button"
+        class="button primary full-width"
+        id="account-admin"
+        hidden
+      >
+        Administrar productos
+      </button>
+      <button
+        type="button"
+        class="button secondary full-width"
+        id="password-button"
+      >
+        Cambiar contraseña
+      </button>
+      <p class="form-alert" id="account-error" role="alert" hidden></p>
+      <button
+        type="button"
+        class="button secondary full-width"
+        id="logout-button"
+      >
+        Cerrar sesión
+      </button>
+    </dialog>
+
+    <dialog
+      class="dialog detail-dialog"
+      id="detail-dialog"
+      aria-labelledby="detail-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="detail-dialog"
+        aria-label="Cerrar producto"
+      >
+        ×
+      </button>
+      <div id="detail-content"></div>
+    </dialog>
+
+    <dialog
+      class="dialog edit-dialog"
+      id="edit-dialog"
+      aria-labelledby="edit-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="edit-dialog"
+        aria-label="Cerrar edición"
+      >
+        ×
+      </button>
+      <h2 id="edit-title">Agregar producto</h2>
+      <p id="edit-description" class="muted">
+        Completá los datos para sumarlo al catálogo.
+      </p>
+      <form id="edit-form" novalidate>
+        <div class="form-alert" id="edit-error" role="alert" hidden></div>
+        <div class="field" data-full-field>
+          <label for="edit-name">Nombre del producto</label
+          ><input
+            id="edit-name"
+            name="nombre"
+            type="text"
+            maxlength="120"
+            required
+            placeholder="Ej. Teclado mecánico"
+          />
+          <p class="field-error" data-error="nombre" hidden></p>
+        </div>
+        <div class="field" data-full-field>
+          <label for="edit-category">Categoría</label
+          ><select id="edit-category" name="categoriaId" required>
+            <option value="">Elegí una categoría</option>
+          </select>
+          <p class="field-hint">
+            Las categorías se administran desde el panel.
+          </p>
+          <p class="field-error" data-error="categoriaId" hidden></p>
+        </div>
+        <div class="field">
+          <label for="edit-price">Precio en pesos</label
+          ><input
+            id="edit-price"
+            name="precio"
+            type="number"
+            min="0.01"
+            step="any"
+            inputmode="decimal"
+            required
+            placeholder="Ej. 25000"
+          />
+          <p class="field-error" data-error="precio" hidden></p>
+        </div>
+        <div class="field" data-full-field>
+          <label for="edit-brand">Marca</label
+          ><input
+            id="edit-brand"
+            name="marca"
+            maxlength="80"
+            placeholder="Ej. Genérica"
+          />
+          <p class="field-error" data-error="marca" hidden></p>
+        </div>
+        <div class="field" data-full-field>
+          <label for="edit-sku">SKU · código único</label
+          ><input
+            id="edit-sku"
+            name="sku"
+            maxlength="40"
+            placeholder="Se genera automáticamente si lo dejás vacío"
+          />
+          <p class="field-error" data-error="sku" hidden></p>
+        </div>
+        <div class="field" data-full-field>
+          <label for="edit-description-input">Descripción</label
+          ><textarea
+            id="edit-description-input"
+            name="descripcion"
+            rows="4"
+            maxlength="2000"
+            placeholder="Contá qué es el producto y para qué sirve"
+          ></textarea>
+          <p class="field-error" data-error="descripcion" hidden></p>
+        </div>
+        <div class="field" data-full-field>
+          <label for="edit-image">Imagen ilustrativa</label
+          ><select id="edit-image" name="imagen"></select>
+          <p class="field-hint">
+            Recursos locales de referencia. Todavía no se suben fotografías.
+          </p>
+          <p class="field-error" data-error="imagen" hidden></p>
+        </div>
+        <div class="field" data-full-field>
+          <label class="check-label"
+            ><input type="checkbox" id="edit-active" name="activo" checked />
+            Producto activo en el catálogo</label
+          >
+          <p class="field-error" data-error="activo" hidden></p>
+        </div>
+        <fieldset class="component-fields" data-full-field id="spec-fields">
+          <legend>Ficha para el armador · opcional</legend>
+          <p class="field-hint">
+            Cargá los datos del modelo concreto. El nombre y la categoría no
+            determinan su compatibilidad.
+          </p>
+          <div class="field">
+            <label for="spec-type">Tipo de componente</label
+            ><select id="spec-type" name="especificaciones.tipo">
+              <option value="">Sin ficha de PC</option>
+              <option value="procesador">Procesador</option>
+              <option value="motherboard">Motherboard</option>
+              <option value="memoria">Memoria RAM</option>
+            </select>
+            <p
+              class="field-error"
+              data-error="especificaciones.tipo"
+              hidden
+            ></p>
+          </div>
+          <div class="field" data-spec-types="procesador motherboard" hidden>
+            <label for="spec-socket">Socket</label
+            ><input
+              id="spec-socket"
+              name="especificaciones.socket"
+              maxlength="20"
+              placeholder="Ej. AM4, AM5 o LGA1700"
+            />
+            <p
+              class="field-error"
+              data-error="especificaciones.socket"
+              hidden
+            ></p>
+          </div>
+          <div class="form-grid" data-spec-types="motherboard memoria" hidden>
+            <div class="field">
+              <label for="spec-memory-type">Tipo de memoria</label
+              ><select
+                id="spec-memory-type"
+                name="especificaciones.tipoMemoria"
+              >
+                <option value="DDR4">DDR4</option>
+                <option value="DDR5">DDR5</option>
+              </select>
+              <p
+                class="field-error"
+                data-error="especificaciones.tipoMemoria"
+                hidden
+              ></p>
+            </div>
+            <div class="field">
+              <label for="spec-memory-format">Formato de memoria</label
+              ><select
+                id="spec-memory-format"
+                name="especificaciones.formatoMemoria"
+              >
+                <option value="DIMM">DIMM · escritorio</option>
+                <option value="SO-DIMM">SO-DIMM · compacto</option>
+              </select>
+              <p
+                class="field-error"
+                data-error="especificaciones.formatoMemoria"
+                hidden
+              ></p>
+            </div>
+          </div>
+          <div class="form-grid" data-spec-types="motherboard" hidden>
+            <div class="field">
+              <label for="spec-slots">Ranuras de memoria</label
+              ><input
+                id="spec-slots"
+                name="especificaciones.ranurasMemoria"
+                type="number"
+                min="1"
+                max="8"
+                step="1"
+              />
+              <p
+                class="field-error"
+                data-error="especificaciones.ranurasMemoria"
+                hidden
+              ></p>
+            </div>
+            <div class="field">
+              <label for="spec-max-memory">Memoria máxima en GB</label
+              ><input
+                id="spec-max-memory"
+                name="especificaciones.memoriaMaxGb"
+                type="number"
+                min="1"
+                max="2048"
+                step="1"
+              />
+              <p
+                class="field-error"
+                data-error="especificaciones.memoriaMaxGb"
+                hidden
+              ></p>
+            </div>
+          </div>
+          <div class="form-grid" data-spec-types="memoria" hidden>
+            <div class="field">
+              <label for="spec-capacity">Capacidad del producto en GB</label
+              ><input
+                id="spec-capacity"
+                name="especificaciones.capacidadGb"
+                type="number"
+                min="1"
+                max="2048"
+                step="1"
+              />
+              <p
+                class="field-error"
+                data-error="especificaciones.capacidadGb"
+                hidden
+              ></p>
+            </div>
+            <div class="field">
+              <label for="spec-modules">Módulos por unidad o kit</label
+              ><input
+                id="spec-modules"
+                name="especificaciones.modulos"
+                type="number"
+                min="1"
+                max="8"
+                step="1"
+              />
+              <p
+                class="field-error"
+                data-error="especificaciones.modulos"
+                hidden
+              ></p>
+            </div>
+          </div>
+          <div data-spec-types="procesador motherboard memoria" hidden>
+            <label class="check-label"
+              ><input
+                type="checkbox"
+                name="especificaciones.demostracion"
+                id="spec-demo"
+                checked
+              />
+              Ficha de demostración para practicar</label
+            >
+            <p
+              class="field-error"
+              data-error="especificaciones.demostracion"
+              hidden
+            ></p>
+          </div>
+        </fieldset>
+        <div class="form-actions">
+          <button
+            class="button secondary"
+            type="button"
+            data-close="edit-dialog"
+          >
+            Cancelar</button
+          ><button class="button primary" type="submit" id="edit-submit">
+            Agregar producto
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog
+      class="dialog delete-dialog"
+      id="delete-dialog"
+      aria-labelledby="delete-title"
+    >
+      <div class="delete-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6" />
+        </svg>
+      </div>
+      <h2 id="delete-title">¿Desactivar este producto?</h2>
+      <p class="muted">
+        Dejará de mostrarse en el catálogo público. Su stock e historial se
+        conservan y podés reactivarlo desde el panel.
+      </p>
+      <p id="delete-name" class="delete-name"></p>
+      <div class="form-alert" id="delete-error" role="alert" hidden></div>
+      <div class="form-actions">
+        <button
+          class="button secondary"
+          type="button"
+          data-close="delete-dialog"
+          autofocus
+        >
+          Conservar producto</button
+        ><button class="button danger" type="button" id="confirm-delete">
+          Desactivar producto
+        </button>
+      </div>
+    </dialog>
+    <dialog
+      class="dialog management-dialog"
+      id="categories-dialog"
+      aria-labelledby="categories-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="categories-dialog"
+        aria-label="Cerrar categorías"
+      >
+        ×
+      </button>
+      <h2 id="categories-title">Categorías</h2>
+      <p class="muted">
+        Organizá tus productos. Al renombrar una categoría, todos sus productos
+        mostrarán el nuevo nombre.
+      </p>
+      <form id="category-form" novalidate>
+        <div class="form-alert" id="category-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="category-name">Nombre de la categoría</label
+          ><input
+            id="category-name"
+            name="nombre"
+            required
+            maxlength="80"
+            placeholder="Ej. Almacenamiento"
+          />
+          <p class="field-error" data-error="nombre" hidden></p>
+        </div>
+        <div class="form-actions">
+          <button
+            type="button"
+            class="button secondary"
+            id="cancel-category-edit"
+            hidden
+          >
+            Cancelar edición</button
+          ><button type="submit" class="button primary" id="category-submit">
+            Agregar categoría
+          </button>
+        </div>
+      </form>
+      <div
+        id="categories-list"
+        class="management-list"
+        aria-live="polite"
+      ></div>
+    </dialog>
+    <dialog
+      class="dialog stock-dialog"
+      id="stock-dialog"
+      aria-labelledby="stock-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="stock-dialog"
+        aria-label="Cerrar inventario"
+      >
+        ×
+      </button>
+      <h2 id="stock-title">Stock y movimientos</h2>
+      <p id="stock-product" class="muted"></p>
+      <p id="stock-balance" class="stock-balance" aria-live="polite"></p>
+      <p id="stock-inactive" class="field-hint" hidden>
+        Producto inactivo. Reactivalo para registrar movimientos.
+      </p>
+      <form id="stock-form" novalidate>
+        <div class="form-alert" id="stock-error" role="alert" hidden></div>
+        <fieldset id="stock-fields">
+          <div class="form-grid">
+            <div class="field">
+              <label for="stock-type">Movimiento</label
+              ><select id="stock-type" name="tipo">
+                <option value="entrada">Entrada de unidades</option>
+                <option value="salida">Salida de unidades</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stock-quantity">Cantidad</label
+              ><input
+                id="stock-quantity"
+                name="cantidad"
+                type="number"
+                min="1"
+                max="1000000"
+                step="1"
+                inputmode="numeric"
+                required
+              />
+              <p class="field-error" data-error="cantidad" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="stock-reason">Motivo</label
+            ><input
+              id="stock-reason"
+              name="motivo"
+              minlength="3"
+              maxlength="500"
+              required
+              placeholder="Ej. Ingreso de mercadería"
+            />
+            <p class="field-error" data-error="motivo" hidden></p>
+          </div>
+          <button class="button primary" type="submit" id="stock-submit">
+            Registrar movimiento
+          </button>
+        </fieldset>
+      </form>
+      <h3>Historial</h3>
+      <p class="field-hint">
+        Cada movimiento conserva fecha, responsable y saldo. Los registros se
+        mantienen como historial.
+      </p>
+      <div id="stock-history" class="stock-history" aria-live="polite"></div>
+      <div class="form-actions" id="stock-pages"></div>
+    </dialog>
+    <dialog
+      class="dialog"
+      id="password-dialog"
+      aria-labelledby="password-title"
+    >
+      <button
+        class="icon-button dialog-close"
+        type="button"
+        data-close="password-dialog"
+        aria-label="Cerrar cambio de contraseña"
+      >
+        ×
+      </button>
+      <h2 id="password-title">Cambiar contraseña</h2>
+      <p class="muted">
+        Al guardar, se cerrarán todas tus sesiones. Después tendrás que ingresar
+        con la contraseña nueva.
+      </p>
+      <form id="password-form" novalidate>
+        <div class="form-alert" id="password-error" role="alert" hidden></div>
+        <div class="field">
+          <label for="password-current">Contraseña actual</label
+          ><input
+            id="password-current"
+            type="password"
+            name="passwordActual"
+            autocomplete="current-password"
+            required
+          />
+          <p class="field-error" data-error="passwordActual" hidden></p>
+        </div>
+        <div class="field">
+          <label for="password-new">Contraseña nueva</label
+          ><input
+            id="password-new"
+            type="password"
+            name="passwordNueva"
+            autocomplete="new-password"
+            minlength="8"
+            required
+          />
+          <p class="field-error" data-error="passwordNueva" hidden></p>
+        </div>
+        <div class="field">
+          <label for="password-confirm">Repetí la contraseña nueva</label
+          ><input
+            id="password-confirm"
+            type="password"
+            name="confirmacion"
+            autocomplete="new-password"
+            required
+          />
+          <p class="field-error" data-error="confirmacion" hidden></p>
+        </div>
+        <div class="form-actions">
+          <button
+            class="button secondary"
+            type="button"
+            data-close="password-dialog"
+          >
+            Cancelar</button
+          ><button class="button primary" type="submit" id="password-submit">
+            Guardar contraseña
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

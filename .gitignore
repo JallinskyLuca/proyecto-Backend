@@ -1,1 +1,10 @@
 node_modules/
+.backups/
+.local-data/
+.env
+.env.*
+!.env.example
+.review-tmp-*/
+.test-tmp-*/
+postman/*.postman_environment*.json
+!postman/*.postman_environment.example.json

@@ -1,0 +1,88 @@
+[
+  {
+    "sku": "GEB-000007",
+    "especificaciones": {
+      "tipo": "procesador",
+      "socket": "AM4",
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-000008",
+    "especificaciones": {
+      "tipo": "memoria",
+      "tipoMemoria": "DDR4",
+      "formatoMemoria": "DIMM",
+      "capacidadGb": 32,
+      "modulos": 2,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-DEMO-013",
+    "especificaciones": {
+      "tipo": "motherboard",
+      "socket": "AM4",
+      "tipoMemoria": "DDR4",
+      "formatoMemoria": "DIMM",
+      "ranurasMemoria": 2,
+      "memoriaMaxGb": 64,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-ARM-CPU-AM5",
+    "producto": {
+      "nombre": "Procesador AM5 de demostración",
+      "categoria": "Componentes",
+      "precio": 250000,
+      "marca": "GEB Demo",
+      "imagen": "procesador",
+      "descripcion": "Producto ficticio para practicar compatibilidad AM5. No representa un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "procesador",
+      "socket": "AM5",
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-ARM-MB-AM5",
+    "producto": {
+      "nombre": "Motherboard AM5 DDR5 de demostración",
+      "categoria": "Componentes",
+      "precio": 180000,
+      "marca": "GEB Demo",
+      "imagen": "motherboard",
+      "descripcion": "Motherboard ficticia para practicar compatibilidad de socket y RAM DDR5. Confirmar siempre la ficha de un modelo real."
+    },
+    "especificaciones": {
+      "tipo": "motherboard",
+      "socket": "AM5",
+      "tipoMemoria": "DDR5",
+      "formatoMemoria": "DIMM",
+      "ranurasMemoria": 4,
+      "memoriaMaxGb": 128,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-ARM-RAM-DDR5",
+    "producto": {
+      "nombre": "Kit RAM DDR5 32 GB de demostración",
+      "categoria": "Componentes",
+      "precio": 150000,
+      "marca": "GEB Demo",
+      "imagen": "memoria",
+      "descripcion": "Kit ficticio de dos módulos para practicar capacidad y ocupación de ranuras en el armador."
+    },
+    "especificaciones": {
+      "tipo": "memoria",
+      "tipoMemoria": "DDR5",
+      "formatoMemoria": "DIMM",
+      "capacidadGb": 32,
+      "modulos": 2,
+      "demostracion": true
+    }
+  }
+]

@@ -1,0 +1,15 @@
+body { margin: 0; background: #f7f9fc; color: #14243c; font-family: system-ui, sans-serif; }
+.docs-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1.2rem max(1rem, calc((100% - 1460px) / 2)); background: #10233f; color: white; }
+.docs-header strong { display: block; letter-spacing: .08em; }
+.docs-header span { font-size: .85rem; color: #c4d5ed; }
+.docs-header nav { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.docs-header a { color: #8aeee5; text-underline-offset: .25em; }
+.docs-note { max-width: 1428px; margin: 1.25rem auto 0; padding: 0 1rem; line-height: 1.6; }
+a:focus-visible { outline: 3px solid #2e83ff; outline-offset: 4px; }
+.swagger-ui .info { margin: 30px 0; }
+@media (max-width: 500px) {
+  .swagger-ui .wrapper { padding: 0 12px; }
+  .swagger-ui .servers > label { margin: 0; }
+  .swagger-ui .servers select { box-sizing: border-box; max-width: 100%; width: 100%; }
+  .swagger-ui .opblock .opblock-summary-path { font-size: 12px; overflow-wrap: anywhere; }
+}

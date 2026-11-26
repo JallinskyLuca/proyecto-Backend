@@ -1,0 +1,2611 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GEB Hardware API",
+    "version": "1.0.0",
+    "description": "Proyecto educativo de catálogo de informática y electrónica. Node.js, Express y PostgreSQL local; almacenamiento JSON alternativo. Operaciones marcadas «administrador» requieren rol admin actual. Registro siempre crea rol usuario; la promoción se realiza por CLI. Contraseñas y tokens se ingresan solo en esta instalación. Tamaño máximo del cuerpo: 100kb. Sin pagos, envíos ni compras."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "La misma instalación que sirve esta documentación"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Estado"
+    },
+    {
+      "name": "Autenticación"
+    },
+    {
+      "name": "Productos"
+    },
+    {
+      "name": "Categorías"
+    },
+    {
+      "name": "Inventario"
+    },
+    {
+      "name": "Armador"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "Estado"
+        ],
+        "operationId": "estado",
+        "summary": "Comprobar que la API responde",
+        "responses": {
+          "200": {
+            "description": "API en ejecución. No comprueba la salud de PostgreSQL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "registrarUsuario",
+        "summary": "Registrar una cuenta con rol usuario",
+        "description": "No acepta rol ni devuelve token. Iniciar sesión por separado.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Registro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cuenta registrada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Usuario"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "iniciarSesion",
+        "summary": "Iniciar una sesión de una hora",
+        "description": "Límite por IP compartido con cambio de contraseña: cinco intentos fallidos cada quince minutos por defecto. Los éxitos se descuentan. Copiar token en Authorize sin el prefijo Bearer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciales"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sesión creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Usuario"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string",
+                      "description": "JWT de esta sesión. No guardarlo en el repositorio."
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data",
+                    "message",
+                    "token"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "consultarCuenta",
+        "summary": "Consultar cuenta y rol actuales",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cuenta actual sin contraseña.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Usuario"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "cerrarSesion",
+        "summary": "Revocar la sesión actual",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Token revocado en el servidor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "operationId": "cambiarPassword",
+        "summary": "Cambiar contraseña y revocar todas las sesiones",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambioPassword"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Volver a iniciar sesión con la contraseña nueva.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/productos": {
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "listarProductos",
+        "summary": "Buscar, filtrar y paginar el catálogo",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Público para productos activos. incluirInactivos=true exige administrador (401 sin token, 403 con rol usuario). Se rechazan parámetros desconocidos o repetidos. Búsqueda literal normalizada: todas las palabras deben coincidir en nombre, categoría, marca o SKU.",
+        "parameters": [
+          {
+            "name": "buscar",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "description": "Coincidencia exacta normalizada.",
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "precioMin",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "precioMax",
+            "in": "query",
+            "description": "Mayor o igual a precioMin.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          {
+            "name": "orden",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id_asc",
+                "id_desc",
+                "nombre_asc",
+                "precio_asc",
+                "precio_desc"
+              ],
+              "default": "id_asc"
+            }
+          },
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 12
+            }
+          },
+          {
+            "name": "incluirInactivos",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Página del catálogo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Producto"
+                      }
+                    },
+                    "paginacion": {
+                      "$ref": "#/components/schemas/Paginacion"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data",
+                    "paginacion"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "crearProducto",
+        "summary": "Crear producto · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoEntrada"
+              },
+              "example": {
+                "nombre": "Multímetro digital de prueba",
+                "categoria": "Electrónica",
+                "precio": 32000,
+                "imagen": "multimetro"
+              }
+            }
+          }
+        },
+        "description": "Stock inicial cero. No acepta stock ni id; el inventario se modifica con movimientos.",
+        "responses": {
+          "201": {
+            "description": "Producto creado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Producto"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/productos/categorias": {
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "operationId": "listarCategoriasAlias",
+        "summary": "Consultar categorías (alias del catálogo)",
+        "responses": {
+          "200": {
+            "description": "Mismo resultado que GET /api/categorias.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Categoria"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/productos/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Entero positivo seguro, sin ceros iniciales.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "obtenerProducto",
+        "summary": "Consultar un producto",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Un producto inactivo devuelve 404, excepto cuando la solicitud incluye un token administrador.",
+        "responses": {
+          "200": {
+            "description": "Detalle.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Producto"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "reemplazarProducto",
+        "summary": "Actualizar campos principales · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Exige nombre, precio y categoria o categoriaId. Los metadatos opcionales omitidos se conservan. No modifica stock.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Producto actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Producto"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "actualizarProducto",
+        "summary": "Actualizar parcialmente o reactivar · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductoParcial"
+              },
+              "example": {
+                "activo": true
+              }
+            }
+          }
+        },
+        "description": "Enviar al menos un campo permitido. especificaciones:null quita la ficha; omitirla la conserva.",
+        "responses": {
+          "200": {
+            "description": "Producto actualizado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Producto"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Productos"
+        ],
+        "operationId": "desactivarProducto",
+        "summary": "Desactivar conservando el historial · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Baja lógica reversible con PATCH activo:true. Conserva SKU y stock.",
+        "responses": {
+          "200": {
+            "description": "Producto desactivado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Producto"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/productos/{id}/movimientos": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Entero positivo seguro, sin ceros iniciales.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "operationId": "listarMovimientos",
+        "summary": "Consultar historial de stock · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ],
+        "description": "Orden de ID descendente. Solo pagina y limite; no permite modificar ni borrar el historial.",
+        "responses": {
+          "200": {
+            "description": "Página de movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Movimiento"
+                      }
+                    },
+                    "paginacion": {
+                      "$ref": "#/components/schemas/Paginacion"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data",
+                    "paginacion"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventario"
+        ],
+        "operationId": "registrarMovimiento",
+        "summary": "Registrar entrada o salida · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovimientoEntrada"
+              },
+              "example": {
+                "tipo": "entrada",
+                "cantidad": 5,
+                "motivo": "Carga de demostración"
+              }
+            }
+          }
+        },
+        "description": "Bloquea la fila, registra auditoría y actualiza stock en una transacción SQL. Rechaza salidas sin unidades, desbordamientos y productos inactivos.",
+        "responses": {
+          "201": {
+            "description": "Movimiento confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "producto": {
+                          "$ref": "#/components/schemas/Producto"
+                        },
+                        "movimiento": {
+                          "$ref": "#/components/schemas/Movimiento"
+                        }
+                      },
+                      "required": [
+                        "producto",
+                        "movimiento"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/categorias": {
+      "get": {
+        "tags": [
+          "Categorías"
+        ],
+        "operationId": "listarCategorias",
+        "summary": "Listar categorías con cantidad de productos activos",
+        "responses": {
+          "200": {
+            "description": "Incluye categorías vacías.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Categoria"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Categorías"
+        ],
+        "operationId": "crearCategoria",
+        "summary": "Crear categoría · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Categoría creada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Categoria"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/categorias/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Entero positivo seguro, sin ceros iniciales.",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Categorías"
+        ],
+        "operationId": "renombrarCategoria",
+        "summary": "Renombrar categoría · administrador",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Mantiene el ID y las relaciones con productos. No hay borrado de categorías en esta versión.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoriaEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Categoría actualizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Categoria"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/configuraciones/opciones": {
+      "get": {
+        "tags": [
+          "Armador"
+        ],
+        "operationId": "opcionesArmador",
+        "summary": "Listar componentes activos con ficha técnica",
+        "description": "No acepta parámetros de consulta. Precios en cadenas decimales ARS. No reserva stock.",
+        "responses": {
+          "200": {
+            "description": "Opciones actuales agrupadas por tipo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Opciones"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/configuraciones/validar": {
+      "post": {
+        "tags": [
+          "Armador"
+        ],
+        "operationId": "validarConfiguracion",
+        "summary": "Validar compatibilidad y cotizar en el backend",
+        "description": "Lee los tres productos en una misma vista SQL. Comprueba tipo, socket, DDR, formato, ranuras y capacidad. Una combinación incompatible devuelve 200 con compatible:false y errores. disponible es independiente. No acepta precios del cliente, no reserva stock ni guarda configuraciones. No verifica BIOS, soporte específico de CPU, QVL, fuente, gabinete ni refrigeración. Elegir IDs reales de /opciones; el ejemplo es ilustrativo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Seleccion"
+              },
+              "example": {
+                "procesadorId": 7,
+                "motherboardId": 13,
+                "memoriaId": 8,
+                "cantidadMemorias": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de validación, incluso cuando es incompatible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Cotizacion"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Pegar solo el token obtenido por login. Vence en una hora y es revocable."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ]
+      },
+      "Mensaje": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "message"
+        ]
+      },
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "rol": {
+            "type": "string",
+            "enum": [
+              "usuario",
+              "admin"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "rol"
+        ]
+      },
+      "Credenciales": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "example": "demo@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 1,
+            "description": "No vacía y hasta 72 bytes UTF-8. El registro exige al menos ocho caracteres. Sin contraseña predeterminada."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "Registro": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "example": "demo@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 8,
+            "description": "No vacía y hasta 72 bytes UTF-8. El registro exige al menos ocho caracteres. Sin contraseña predeterminada."
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "CambioPassword": {
+        "type": "object",
+        "properties": {
+          "passwordActual": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 1,
+            "description": "Hasta 72 bytes UTF-8."
+          },
+          "passwordNueva": {
+            "type": "string",
+            "format": "password",
+            "writeOnly": true,
+            "minLength": 8,
+            "description": "Diferente a la actual; hasta 72 bytes UTF-8."
+          }
+        },
+        "required": [
+          "passwordActual",
+          "passwordNueva"
+        ],
+        "additionalProperties": false
+      },
+      "Paginacion": {
+        "type": "object",
+        "properties": {
+          "pagina": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "limite": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "paginas": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "hayAnterior": {
+            "type": "boolean"
+          },
+          "haySiguiente": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pagina",
+          "limite",
+          "total",
+          "paginas",
+          "hayAnterior",
+          "haySiguiente"
+        ]
+      },
+      "Categoria": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "valor": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "valor",
+          "nombre",
+          "cantidad"
+        ]
+      },
+      "CategoriaEntrada": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "example": "Herramientas"
+          }
+        },
+        "required": [
+          "nombre"
+        ],
+        "additionalProperties": false
+      },
+      "FichaProcesador": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "procesador"
+            ]
+          },
+          "socket": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{1,19}$",
+            "example": "AM4",
+            "description": "Se normaliza a mayúsculas."
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true,
+            "description": "false indica carga manual; no certifica compatibilidad real."
+          }
+        },
+        "required": [
+          "tipo",
+          "socket"
+        ],
+        "additionalProperties": false
+      },
+      "FichaMotherboard": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "motherboard"
+            ]
+          },
+          "socket": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{1,19}$",
+            "example": "AM4",
+            "description": "Se normaliza a mayúsculas."
+          },
+          "tipoMemoria": {
+            "type": "string",
+            "enum": [
+              "DDR4",
+              "DDR5"
+            ]
+          },
+          "formatoMemoria": {
+            "type": "string",
+            "enum": [
+              "DIMM",
+              "SO-DIMM"
+            ]
+          },
+          "ranurasMemoria": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "memoriaMaxGb": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2048
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true,
+            "description": "false indica carga manual; no certifica compatibilidad real."
+          }
+        },
+        "required": [
+          "tipo",
+          "socket",
+          "tipoMemoria",
+          "formatoMemoria",
+          "ranurasMemoria",
+          "memoriaMaxGb"
+        ],
+        "additionalProperties": false
+      },
+      "FichaMemoria": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "memoria"
+            ]
+          },
+          "tipoMemoria": {
+            "type": "string",
+            "enum": [
+              "DDR4",
+              "DDR5"
+            ]
+          },
+          "formatoMemoria": {
+            "type": "string",
+            "enum": [
+              "DIMM",
+              "SO-DIMM"
+            ]
+          },
+          "capacidadGb": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2048,
+            "description": "Capacidad total del kit, divisible por modulos."
+          },
+          "modulos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true,
+            "description": "false indica carga manual; no certifica compatibilidad real."
+          }
+        },
+        "required": [
+          "tipo",
+          "tipoMemoria",
+          "formatoMemoria",
+          "capacidadGb",
+          "modulos"
+        ],
+        "additionalProperties": false
+      },
+      "Ficha": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/FichaProcesador"
+          },
+          {
+            "$ref": "#/components/schemas/FichaMotherboard"
+          },
+          {
+            "$ref": "#/components/schemas/FichaMemoria"
+          },
+          {
+            "type": "object",
+            "nullable": true,
+            "enum": [
+              null
+            ]
+          }
+        ]
+      },
+      "ProductoEntrada": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "example": "Teclado mecánico"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "description": "Nombre de categoría. Si también se envía categoriaId deben coincidir."
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "example": 45000
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "marca": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$",
+            "description": "Único, normalizado a mayúsculas. Si se omite al crear se genera automáticamente."
+          },
+          "imagen": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "teclado",
+              "teclado-compacto",
+              "auriculares",
+              "mouse",
+              "arduino",
+              "esp32",
+              "sensor",
+              "procesador",
+              "memoria",
+              "grafica",
+              "almacenamiento",
+              "motherboard",
+              "fuente",
+              "gabinete",
+              "monitor",
+              "conectividad",
+              "protoboard",
+              "cables",
+              "rele",
+              "pantalla",
+              "multimetro",
+              "soldador"
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "especificaciones": {
+            "$ref": "#/components/schemas/Ficha"
+          }
+        },
+        "required": [
+          "nombre",
+          "precio"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "categoria"
+            ]
+          },
+          {
+            "required": [
+              "categoriaId"
+            ]
+          }
+        ]
+      },
+      "ProductoParcial": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "example": "Teclado mecánico"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "description": "Nombre de categoría. Si también se envía categoriaId deben coincidir."
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "example": 45000
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "marca": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$",
+            "description": "Único, normalizado a mayúsculas. Si se omite al crear se genera automáticamente."
+          },
+          "imagen": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "teclado",
+              "teclado-compacto",
+              "auriculares",
+              "mouse",
+              "arduino",
+              "esp32",
+              "sensor",
+              "procesador",
+              "memoria",
+              "grafica",
+              "almacenamiento",
+              "motherboard",
+              "fuente",
+              "gabinete",
+              "monitor",
+              "conectividad",
+              "protoboard",
+              "cables",
+              "rele",
+              "pantalla",
+              "multimetro",
+              "soldador"
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "especificaciones": {
+            "$ref": "#/components/schemas/Ficha"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "Producto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "example": "Teclado mecánico"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "description": "Nombre de categoría. Si también se envía categoriaId deben coincidir."
+          },
+          "categoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "precio": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "example": 45000
+          },
+          "descripcion": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "marca": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{2,39}$",
+            "description": "Único, normalizado a mayúsculas. Si se omite al crear se genera automáticamente."
+          },
+          "imagen": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "teclado",
+              "teclado-compacto",
+              "auriculares",
+              "mouse",
+              "arduino",
+              "esp32",
+              "sensor",
+              "procesador",
+              "memoria",
+              "grafica",
+              "almacenamiento",
+              "motherboard",
+              "fuente",
+              "gabinete",
+              "monitor",
+              "conectividad",
+              "protoboard",
+              "cables",
+              "rele",
+              "pantalla",
+              "multimetro",
+              "soldador"
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "especificaciones": {
+            "$ref": "#/components/schemas/Ficha"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "categoria",
+          "categoriaId",
+          "precio",
+          "descripcion",
+          "marca",
+          "sku",
+          "imagen",
+          "activo",
+          "especificaciones",
+          "stock",
+          "creadoEn",
+          "actualizadoEn"
+        ]
+      },
+      "MovimientoEntrada": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "entrada",
+              "salida"
+            ]
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3
+          }
+        },
+        "required": [
+          "tipo",
+          "cantidad",
+          "motivo"
+        ],
+        "additionalProperties": false
+      },
+      "Movimiento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "productoId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "usuarioId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "nullable": true
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "entrada",
+              "salida"
+            ]
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "motivo": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 3
+          },
+          "stockAnterior": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "stockResultante": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "productoId",
+          "usuarioId",
+          "tipo",
+          "cantidad",
+          "motivo",
+          "stockAnterior",
+          "stockResultante",
+          "creadoEn"
+        ]
+      },
+      "Importe": {
+        "type": "string",
+        "pattern": "^\\d+\\.\\d{2}$",
+        "example": "473000.00",
+        "description": "ARS en centavos exactos. Se redondea cada precio unitario y luego se multiplica y suma. No es un número JSON."
+      },
+      "Opcion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "nombre": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "sku": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "imagen": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "teclado",
+              "teclado-compacto",
+              "auriculares",
+              "mouse",
+              "arduino",
+              "esp32",
+              "sensor",
+              "procesador",
+              "memoria",
+              "grafica",
+              "almacenamiento",
+              "motherboard",
+              "fuente",
+              "gabinete",
+              "monitor",
+              "conectividad",
+              "protoboard",
+              "cables",
+              "rele",
+              "pantalla",
+              "multimetro",
+              "soldador"
+            ]
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "precio": {
+            "$ref": "#/components/schemas/Importe"
+          },
+          "especificaciones": {
+            "$ref": "#/components/schemas/Ficha"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "sku",
+          "imagen",
+          "stock",
+          "precio",
+          "especificaciones"
+        ]
+      },
+      "Opciones": {
+        "type": "object",
+        "properties": {
+          "alcance": {
+            "type": "string",
+            "enum": [
+              "procesador_motherboard_memoria"
+            ]
+          },
+          "moneda": {
+            "type": "string",
+            "enum": [
+              "ARS"
+            ]
+          },
+          "procesadores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "motherboards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "memorias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          }
+        },
+        "required": [
+          "alcance",
+          "moneda",
+          "procesadores",
+          "motherboards",
+          "memorias"
+        ]
+      },
+      "Seleccion": {
+        "type": "object",
+        "properties": {
+          "procesadorId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "motherboardId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "memoriaId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cantidadMemorias": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1,
+            "description": "Cantidad de unidades o kits del producto RAM, no módulos individuales."
+          }
+        },
+        "required": [
+          "procesadorId",
+          "motherboardId",
+          "memoriaId"
+        ],
+        "additionalProperties": false,
+        "description": "Los tres IDs deben ser diferentes. El servidor obtiene precios, stock y fichas del catálogo actual."
+      },
+      "ProblemaCompatibilidad": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "FICHA_FALTANTE",
+              "TIPO_INCORRECTO",
+              "SOCKET_INCOMPATIBLE",
+              "MEMORIA_INCOMPATIBLE",
+              "FORMATO_INCOMPATIBLE",
+              "RANURAS_INSUFICIENTES",
+              "CAPACIDAD_EXCEDIDA"
+            ]
+          },
+          "campo": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "campo",
+          "message"
+        ]
+      },
+      "Advertencia": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "enum": [
+              "STOCK_INSUFICIENTE",
+              "DATOS_DEMOSTRACION",
+              "ALCANCE_BASICO"
+            ]
+          },
+          "campo": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "message"
+        ]
+      },
+      "Cotizacion": {
+        "type": "object",
+        "properties": {
+          "alcance": {
+            "type": "string",
+            "enum": [
+              "procesador_motherboard_memoria"
+            ]
+          },
+          "compatible": {
+            "type": "boolean"
+          },
+          "disponible": {
+            "type": "boolean"
+          },
+          "moneda": {
+            "type": "string",
+            "enum": [
+              "ARS"
+            ]
+          },
+          "total": {
+            "$ref": "#/components/schemas/Importe"
+          },
+          "capacidadMemoriaGb": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16384,
+            "nullable": true
+          },
+          "componentes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tipo": {
+                  "type": "string",
+                  "enum": [
+                    "procesador",
+                    "motherboard",
+                    "memoria"
+                  ]
+                },
+                "productoId": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "nombre": {
+                  "type": "string"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "imagen": {
+                  "type": "string",
+                  "enum": [
+                    "hero",
+                    "teclado",
+                    "teclado-compacto",
+                    "auriculares",
+                    "mouse",
+                    "arduino",
+                    "esp32",
+                    "sensor",
+                    "procesador",
+                    "memoria",
+                    "grafica",
+                    "almacenamiento",
+                    "motherboard",
+                    "fuente",
+                    "gabinete",
+                    "monitor",
+                    "conectividad",
+                    "protoboard",
+                    "cables",
+                    "rele",
+                    "pantalla",
+                    "multimetro",
+                    "soldador"
+                  ]
+                },
+                "cantidad": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "stock": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                "precioUnitario": {
+                  "$ref": "#/components/schemas/Importe"
+                },
+                "subtotal": {
+                  "$ref": "#/components/schemas/Importe"
+                },
+                "especificaciones": {
+                  "$ref": "#/components/schemas/Ficha"
+                }
+              },
+              "required": [
+                "tipo",
+                "productoId",
+                "nombre",
+                "sku",
+                "imagen",
+                "cantidad",
+                "stock",
+                "precioUnitario",
+                "subtotal",
+                "especificaciones"
+              ]
+            }
+          },
+          "errores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProblemaCompatibilidad"
+            }
+          },
+          "advertencias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Advertencia"
+            }
+          },
+          "consultadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "alcance",
+          "compatible",
+          "disponible",
+          "moneda",
+          "total",
+          "capacidadMemoriaGb",
+          "componentes",
+          "errores",
+          "advertencias",
+          "consultadoEn"
+        ]
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Solicitud inválida. details puede identificar los campos.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Falta token, credenciales inválidas, sesión vencida o revocada.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "La cuenta no tiene rol administrador.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Recurso inexistente o producto inactivo no visible.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Conflicto: email, SKU o categoría duplicados; stock insuficiente, ficha/precio inválidos o cambio concurrente.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "El cuerpo supera 100kb o contiene demasiados parámetros.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "Codificación no soportada.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "Límite de intentos fallidos. Esperar los segundos de Retry-After.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Segundos que se deben esperar.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Error interno; la respuesta no expone datos privados.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    }
+  }
+}

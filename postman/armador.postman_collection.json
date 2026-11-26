@@ -1,0 +1,489 @@
+{
+  "info": {
+    "name": "GEB Hardware - Armador básico de PC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Solo lectura. Ejecutar primero db:migrate y db:seed:armador, revisar base_url y correr las 13 solicitudes en orden. Usa las fichas de demostración AM4/DDR4 y AM5/DDR5, sin cuentas ni credenciales. No modifica productos ni reserva stock. Si se editaron las fichas de ejemplo, revisar los casos esperados. Ver README."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "cpu_am4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cpu_am5",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mb_am4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "mb_am5",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ram_ddr4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ram_ddr5",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stock_inicial",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Consultar opciones y guardar IDs actuales",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/configuraciones/opciones",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json().data; const elegir=(grupo,pred,key)=>{const p=d[grupo].find(pred);if(!p)throw Error('Falta la ficha de demostración '+key+'. Ejecutar db:seed:armador y revisar fichas.');pm.collectionVariables.set(key,String(p.id));return p;};",
+              "const fichas=[elegir('procesadores',p=>p.especificaciones.socket==='AM4','cpu_am4'),elegir('procesadores',p=>p.especificaciones.socket==='AM5','cpu_am5'),elegir('motherboards',p=>p.especificaciones.socket==='AM4'&&p.especificaciones.tipoMemoria==='DDR4'&&p.especificaciones.ranurasMemoria===2&&p.especificaciones.memoriaMaxGb===64,'mb_am4'),elegir('motherboards',p=>p.especificaciones.socket==='AM5'&&p.especificaciones.tipoMemoria==='DDR5','mb_am5'),elegir('memorias',p=>p.especificaciones.tipoMemoria==='DDR4'&&p.especificaciones.capacidadGb===32&&p.especificaciones.modulos===2&&p.especificaciones.formatoMemoria==='DIMM','ram_ddr4'),elegir('memorias',p=>p.especificaciones.tipoMemoria==='DDR5','ram_ddr5')];pm.collectionVariables.set('stock_inicial',JSON.stringify(fichas.map(p=>({id:p.id,stock:p.stock})).sort((a,b)=>a.id-b.id)));",
+              "pm.test('Precios decimales y fichas públicas',()=>pm.expect(fichas.every(p=>/^\\d+\\.\\d{2}$/.test(p.precio)&&p.especificaciones.tipo)).to.eql(true));",
+              "pm.test('No se cachean las opciones',()=>pm.expect(pm.response.headers.get('Cache-Control')==='no-store').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Combinación AM4 y DDR4",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}},\"motherboardId\":{{mb_am4}},\"memoriaId\":{{ram_ddr4}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Compatibilidad básica',()=>pm.expect(pm.response.json().data.compatible===true&&pm.response.json().data.errores.length===0).to.eql(true));",
+              "pm.test('Total decimal consultado en backend',()=>pm.expect(/^\\d+\\.\\d{2}$/.test(pm.response.json().data.total)&&pm.response.json().data.moneda==='ARS').to.eql(true));",
+              "pm.test('Alcance explícito',()=>pm.expect(pm.response.json().data.advertencias.some(a=>a.codigo==='ALCANCE_BASICO')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Socket y generación de memoria incompatibles",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}},\"motherboardId\":{{mb_am5}},\"memoriaId\":{{ram_ddr4}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Diferencias explicadas',()=>pm.expect(pm.response.json().data.compatible===false&&pm.response.json().data.errores.some(e=>e.codigo==='SOCKET_INCOMPATIBLE')&&pm.response.json().data.errores.some(e=>e.codigo==='MEMORIA_INCOMPATIBLE')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Combinación AM5 y DDR5",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am5}},\"motherboardId\":{{mb_am5}},\"memoriaId\":{{ram_ddr5}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Compatibilidad y disponibilidad separadas',()=>pm.expect(pm.response.json().data.compatible===true&&typeof pm.response.json().data.disponible==='boolean').to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Tres kits exceden ranuras y capacidad",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}},\"motherboardId\":{{mb_am4}},\"memoriaId\":{{ram_ddr4}},\"cantidadMemorias\":3}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Capacidad y ranuras',()=>pm.expect(pm.response.json().data.capacidadMemoriaGb===96&&pm.response.json().data.errores.some(e=>e.codigo==='RANURAS_INSUFICIENTES')&&pm.response.json().data.errores.some(e=>e.codigo==='CAPACIDAD_EXCEDIDA')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Rechazar precio enviado por el cliente",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}},\"motherboardId\":{{mb_am4}},\"memoriaId\":{{ram_ddr4}},\"total\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));",
+              "pm.test('Detalle total',()=>pm.expect(pm.response.json().details.some(d=>d.field==='total')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Rechazar ID como texto",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":\"{{cpu_am4}}\",\"motherboardId\":{{mb_am4}},\"memoriaId\":{{ram_ddr4}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Rechazar el mismo producto en dos roles",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}},\"motherboardId\":{{mb_am4}},\"memoriaId\":{{cpu_am4}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Rechazar cantidad cero",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}},\"motherboardId\":{{mb_am4}},\"memoriaId\":{{ram_ddr4}},\"cantidadMemorias\":0}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Componente inexistente",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":9007199254740991,\"motherboardId\":{{mb_am4}},\"memoriaId\":{{ram_ddr4}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Rechazar parámetros desconocidos",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/configuraciones/opciones?limite=1",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Rechazar selección incompleta",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/configuraciones/validar",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"procesadorId\":{{cpu_am4}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400',()=>pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Comprobar que validar no modifica el stock",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/configuraciones/opciones",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Sin reservas ni movimientos',()=>pm.expect(JSON.stringify(Object.values(pm.response.json().data).filter(Array.isArray).flat().filter(p=>JSON.parse(pm.collectionVariables.get('stock_inicial')).some(x=>x.id===p.id)).map(p=>({id:p.id,stock:p.stock})).sort((a,b)=>a.id-b.id))===pm.collectionVariables.get('stock_inicial')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

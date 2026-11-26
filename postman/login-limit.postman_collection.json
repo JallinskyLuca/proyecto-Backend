@@ -1,0 +1,239 @@
+{
+  "info": {
+    "name": "Backend local - Límite de login (ejecutar al final)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Prueba separada. Reiniciar el backend local antes de ejecutarla con LOGIN_MAX_ATTEMPTS=5. Genera cinco fallos y comprueba que el sexto devuelve 429. Bloquea el login de esta IP hasta que venza la ventana de 15 minutos o se reinicie el proceso local. No necesita cuentas reales."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Intento fallido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"limite-prueba@example.com\",\n  \"password\": \"incorrecta-para-la-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "2 - Intento fallido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"limite-prueba@example.com\",\n  \"password\": \"incorrecta-para-la-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "3 - Intento fallido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"limite-prueba@example.com\",\n  \"password\": \"incorrecta-para-la-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "4 - Intento fallido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"limite-prueba@example.com\",\n  \"password\": \"incorrecta-para-la-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "5 - Intento fallido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"limite-prueba@example.com\",\n  \"password\": \"incorrecta-para-la-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "6 - Comprobar bloqueo 429",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 429', function () { pm.response.to.have.status(429); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Retry-After informa la espera', function () { pm.expect(Number(pm.response.headers.get('Retry-After')) > 0).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"limite-prueba@example.com\",\n  \"password\": \"incorrecta-para-la-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    }
+  ]
+}

@@ -1,45 +1,57 @@
-import jwt from 'jsonwebtoken';
+import jwt from "jsonwebtoken";
+import { config } from "../config/env.js";
+import ApiError from "../utils/ApiError.js";
+import { obtenerUsuarioActual } from "../services/usuariosService.js";
+import { sesionValida } from "../services/sesionesService.js";
 
-// Clave secreta (debe ser idéntica a la que uses en routesAuth.js)
-const JWT_SECRET = 'secreto_super_seguro123';
+export default async function verificarToken(req, res, next) {
+    const unauthorized = (message) => {
+        res.set("WWW-Authenticate", "Bearer");
+        return next(new ApiError(401, message));
+    };
+    const authHeader = req.headers.authorization;
+    if (!authHeader)
+        return unauthorized(
+            "Acceso denegado. No se proporcionó un token de autenticación",
+        );
 
-const verificarToken = (req, res, next) => {
-    // 1. Buscamos el token en los headers de la petición (en la cabecera 'Authorization')
-    const authHeader = req.headers['authorization'];
+    // El esquema no distingue mayúsculas, pero debe ser Bearer y contener un único token.
+    const match = /^Bearer +(\S+)$/i.exec(authHeader);
+    if (!match)
+        return unauthorized("Usá el formato Authorization: Bearer <token>");
 
-    if (!authHeader) {
-        return res.status(401).json({ 
-            status: 'error', 
-            message: 'Acceso denegado. No se proporcionó un token de autenticación' 
-        });
-    }
-
-    // El header suele venir con el formato "Bearer [token]". Usamos split para extraer solo la cadena del token.
-    const token = authHeader.split(' ')[1];
-
-    if (!token) {
-        return res.status(401).json({ 
-            status: 'error', 
-            message: 'Formato de token inválido' 
-        });
-    }
-
+    let decoded;
     try {
-        // 2. Verificamos el token usando nuestra clave secreta
-        const decoded = jwt.verify(token, JWT_SECRET);
-        
-        // Adjuntamos los datos del usuario decodificados al objeto req
-        req.usuario = decoded;
-
-        // 3. ¡Todo bien! Dejamos que la petición continúe hacia la ruta final
-        next();
-    } catch (error) {
-        return res.status(403).json({ 
-            status: 'error', 
-            message: 'Token inválido o expirado' 
+        decoded = jwt.verify(match[1], config.jwtSecret, {
+            algorithms: ["HS256"],
         });
+    } catch {
+        return unauthorized("Token inválido o expirado");
     }
-};
+    if (
+        !decoded ||
+        typeof decoded !== "object" ||
+        !Number.isSafeInteger(decoded.id) ||
+        decoded.id <= 0 ||
+        !Number.isFinite(decoded.exp) ||
+        typeof decoded.jti !== "string" ||
+        !/^[a-f0-9-]{36}$/.test(decoded.jti)
+    ) {
+        return unauthorized("Token inválido o expirado");
+    }
 
-// Exportamos la función del middleware correctamente
-export default verificarToken;
+    // Los permisos se consultan en los datos actuales, sin confiar en un rol enviado en el JWT.
+    // Las fallas de almacenamiento quedan fuera del catch de JWT y responden como errores internos.
+    const usuario = await obtenerUsuarioActual(decoded.id);
+    if (!usuario || !(await sesionValida(decoded.id, decoded.jti)))
+        return unauthorized("Token inválido, expirado o sesión cerrada");
+    req.usuario = usuario;
+    req.sesionId = decoded.jti;
+    next();
+}
+
+export function autenticarOpcional(req, res, next) {
+    if (req.headers.authorization || req.query.incluirInactivos === "true")
+        return verificarToken(req, res, next);
+    next();
+}

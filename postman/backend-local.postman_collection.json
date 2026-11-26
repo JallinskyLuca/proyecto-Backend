@@ -1,0 +1,1513 @@
+{
+  "info": {
+    "name": "GEB Hardware - Backend local (JSON y PostgreSQL)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Práctica local con roles. Importar también el environment de ejemplo y completar admin_email/admin_password solo en Postman. La cuenta debe existir y tener rol admin asignado por el comando local. Ejecutar en orden. Crea un usuario común y un producto de prueba; desactiva el producto de prueba y conserva su historial. No exportar tokens ni contraseñas. Ver README.md. El mismo contrato funciona con PostgreSQL; las credenciales de la base quedan únicamente en .env."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "producto_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "email_prueba",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "password_prueba",
+      "value": "PostmanLocal123!",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Verificar servidor",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/"
+      }
+    },
+    {
+      "name": "02 - Listar productos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La respuesta contiene un listado', function () { pm.expect(pm.response.json().data).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "03 - Rechazar creación sin token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "04 - Registrar usuario ficticio",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('token');",
+              "pm.collectionVariables.unset('usuario_token');",
+              "pm.collectionVariables.unset('producto_id');",
+              "pm.collectionVariables.set('email_prueba', 'Postman.' + pm.variables.replaceIn('{{$randomUUID}}') + '@Example.COM');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('No devuelve la contraseña', function () { pm.expect(pm.response.json().data).not.to.have.property('password'); });",
+              "pm.test('Email normalizado', function () { pm.expect(pm.response.json().data.email).to.eql(pm.collectionVariables.get('email_prueba').trim().toLowerCase()); });",
+              "pm.test('Registro sin privilegios', function () { pm.expect(pm.response.json().data.rol).to.eql('usuario'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email_prueba}}\",\n  \"password\": \"{{password_prueba}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "05 - Login usuario y guardar usuario_token",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('usuario_token');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Token de usuario común', function () { const data = pm.response.json(); pm.expect(data.data.rol).to.eql('usuario'); pm.expect(data.token).to.be.a('string').and.not.empty; pm.collectionVariables.set('usuario_token', data.token); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email_prueba}}\",\n  \"password\": \"{{password_prueba}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "06 - Rechazar registro con rol admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle rol', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'rol')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email_prueba}}\",\n  \"password\": \"{{password_prueba}}\",\n  \"rol\": \"admin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "07 - Usuario común no puede crear",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('usuario_token')) { throw new Error('Ejecutar primero el login del usuario ficticio.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{usuario_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "08 - Login administrador y guardar token",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('token');",
+              "const email = pm.environment.get('admin_email');",
+              "const password = pm.environment.get('admin_password');",
+              "if (!email || !password) { throw new Error('Completar admin_email y admin_password en el environment privado de Postman.'); }",
+              "pm.variables.set('admin_login_body', JSON.stringify({ email, password }));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Token administrador', function () { const data = pm.response.json(); pm.expect(data.data.rol).to.eql('admin'); pm.expect(data.token).to.be.a('string').and.not.empty; pm.collectionVariables.set('token', data.token); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{admin_login_body}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "09 - Crear producto de prueba",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "pm.collectionVariables.unset('producto_id');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Guardar ID del producto creado', function () { const id = pm.response.json().data.id; pm.expect(id).to.be.a('number'); pm.collectionVariables.set('producto_id', String(id)); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "10 - Consultar producto creado",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "11 - Usuario común no puede reemplazar",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('usuario_token')) { throw new Error('Ejecutar primero el login del usuario ficticio.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Crear primero el producto de prueba con el token administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{usuario_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "12 - Usuario común no puede modificar",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('usuario_token')) { throw new Error('Ejecutar primero el login del usuario ficticio.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Crear primero el producto de prueba con el token administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{usuario_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "13 - Usuario común no puede eliminar",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('usuario_token')) { throw new Error('Ejecutar primero el login del usuario ficticio.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Crear primero el producto de prueba con el token administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', function () { pm.response.to.have.status(403); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{usuario_token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "14 - Rechazar esquema Basic",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Basic {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "15 - Rechazar Bearer con contenido adicional",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}} extra"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "16 - Rechazar token inválido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer token-invalido"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "17 - Actualizar precio de prueba",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Precio actualizado', function () { pm.expect(pm.response.json().data.precio).to.eql(150); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 150\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "18 - Email duplicado con mayúsculas y espacios",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"  {{email_prueba}}  \",\n  \"password\": \"{{password_prueba}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "19 - Email con formato inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo email', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'email')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"correo-invalido\",\n  \"password\": \"{{password_prueba}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "20 - Contraseña corta al registrar",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo password', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'password')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email_prueba}}\",\n  \"password\": \"123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "21 - Credenciales incorrectas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email_prueba}}\",\n  \"password\": \"password-incorrecta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/login"
+      }
+    },
+    {
+      "name": "22 - Nombre de tipo número",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo nombre', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'nombre')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": 123,\n  \"categoria\": \"Pruebas\",\n  \"precio\": 100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "23 - Precio como texto",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo precio', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'precio')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": \"abc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "24 - Precio negativo",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo precio', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'precio')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Producto de prueba Postman\",\n  \"categoria\": \"Pruebas\",\n  \"precio\": -10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos"
+      }
+    },
+    {
+      "name": "25 - PATCH con precio null",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo precio', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'precio')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": null\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "26 - PATCH vacío",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo body', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'body')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "27 - PUT sin todos los campos",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo precio', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'precio')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Incompleto\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "28 - ID con sufijo inválido",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo id', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'id')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos/1abc"
+      }
+    },
+    {
+      "name": "29 - Campo no permitido",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });",
+              "pm.test('Detalle del campo stock', function () { pm.expect(pm.response.json().details.some(detail => detail.field === 'stock')).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stock\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "30 - JSON mal formado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('Error JSON uniforme', function () { const data = pm.response.json(); pm.expect(data.status).to.eql('error'); pm.expect(data.message).to.be.a('string'); pm.expect(data).not.to.have.property('stack'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/auth/register"
+      }
+    },
+    {
+      "name": "31 - Desactivar producto de prueba",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('token')) { throw new Error('Ejecutar primero el login de administrador.'); }",
+              "if (!/^\\d+$/.test(String(pm.collectionVariables.get('producto_id') || ''))) { throw new Error('Ejecutar primero la creación del producto de prueba.'); }"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) { pm.collectionVariables.unset('producto_id'); }",
+              "pm.test('Desactivación conserva el registro', () => pm.expect(pm.response.json().data.activo).to.eql(false));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "32 - Consultar mi cuenta como usuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{usuario_token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Cuenta pública y rol actual', () => { const d = pm.response.json().data; pm.expect(d.rol).to.eql('usuario'); pm.expect(d.email).to.be.a('string'); pm.expect(d.id).to.be.a('number'); pm.expect(d).not.to.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 - Consultar mi cuenta como administrador",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/auth/me",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Cuenta pública y rol actual', () => { const d = pm.response.json().data; pm.expect(d.rol).to.eql('admin'); pm.expect(d.email).to.be.a('string'); pm.expect(d.id).to.be.a('number'); pm.expect(d).not.to.have.property('password'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 - Mi cuenta requiere autenticación",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        },
+        "url": "{{base_url}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

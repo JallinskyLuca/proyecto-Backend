@@ -1,0 +1,294 @@
+{
+  "info": {
+    "name": "GEB Hardware - Búsqueda y filtros del catálogo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Solo lectura, sin credenciales. Funciona con el catálogo existente o vacío. Revisar base_url antes de ejecutar. Los ejemplos de búsqueda usan los productos del curso. Ver README.md."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Listado y paginación predeterminada",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Contrato paginado', () => { const r = pm.response.json(); pm.expect(r.data).to.be.an('array'); pm.expect(r.paginacion.pagina).to.eql(1); pm.expect(r.paginacion.limite).to.eql(12); pm.expect(r.paginacion.total).to.be.a('number'); pm.expect(r.data.length <= 12).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Categorías y cantidades",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos/categorias"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Categorías públicas', () => { const d = pm.response.json().data; pm.expect(d).to.be.an('array'); pm.expect(d.every(c => typeof c.valor === 'string' && typeof c.nombre === 'string' && Number.isInteger(c.cantidad) && c.cantidad >= 0)).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Buscar sin distinguir acentos ni mayúsculas",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?buscar=MECANICO"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const fold = s => s.normalize('NFC').trim().toLowerCase().replace(/[áéíóúüñ]/g, c => ({á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u',ñ:'n'})[c]);",
+              "pm.test('Coincidencias literales', () => pm.expect(pm.response.json().data.every(p => fold(p.nombre + ' ' + p.categoria).includes('mecanico'))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Categoría y rango de precios combinados",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?categoria=PERIFERICOS&precioMin=30000&precioMax=50000&orden=precio_asc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const fold = s => s.normalize('NFC').trim().toLowerCase().replace(/[áéíóúüñ]/g, c => ({á:'a',é:'e',í:'i',ó:'o',ú:'u',ü:'u',ñ:'n'})[c]);",
+              "pm.test('Filtros combinados inclusivos', () => pm.expect(pm.response.json().data.every(p => fold(p.categoria) === 'perifericos' && p.precio >= 30000 && p.precio <= 50000)).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Orden por precio descendente",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?orden=precio_desc&limite=100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Precios ordenados', () => pm.expect(pm.response.json().data.every((p,i,a) => i === 0 || a[i-1].precio >= p.precio)).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Segunda página con dos resultados",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?pagina=2&limite=2"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Ventana de la página', () => { const r = pm.response.json(); pm.expect(r.paginacion.pagina).to.eql(2); pm.expect(r.paginacion.limite).to.eql(2); pm.expect(r.paginacion.paginas).to.eql(Math.ceil(r.paginacion.total / 2)); pm.expect(r.data.length).to.eql(Math.min(2, Math.max(0, r.paginacion.total - 2))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - El porcentaje se busca como texto literal",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?buscar=%25"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Porcentaje literal', () => pm.expect(pm.response.json().data.every(p => (p.nombre + ' ' + p.categoria).includes('%'))).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Rechazar página cero",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?pagina=0"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Detalle pagina', () => pm.expect(pm.response.json().details.some(d => d.field === 'pagina')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Rechazar rango invertido",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?precioMin=200&precioMax=100"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Detalle precioMax', () => pm.expect(pm.response.json().details.some(d => d.field === 'precioMax')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Rechazar orden desconocido",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?orden=precio"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Detalle orden', () => pm.expect(pm.response.json().details.some(d => d.field === 'orden')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Rechazar parámetros repetidos",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?buscar=mouse&buscar=teclado"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Detalle buscar', () => pm.expect(pm.response.json().details.some(d => d.field === 'buscar')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Rechazar parámetros desconocidos",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [],
+        "url": "{{base_url}}/api/productos?stock=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Detalle stock', () => pm.expect(pm.response.json().details.some(d => d.field === 'stock')).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
