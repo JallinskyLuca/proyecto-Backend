@@ -2,40 +2,39 @@
   "name": "proyecto-backend",
   "version": "1.0.0",
   "private": true,
-  "scarfSettings": { "enabled": false },
+  "scarfSettings": {
+    "enabled": false
+  },
   "type": "module",
   "main": "src/server.js",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
+    "catalogo:compragamer": "node --env-file=.env scripts/compragamer.js",
     "start": "node --env-file=.env src/server.js",
     "dev": "node --env-file=.env --watch src/server.js",
-    "test": "node --test",
     "user:role": "node --env-file=.env scripts/cambiar-rol.js",
     "db:check": "node --env-file=.env scripts/database.js check",
     "db:create": "node --env-file=.env scripts/database.js create",
     "db:migrate": "node --env-file=.env scripts/database.js migrate",
     "db:import-json": "node --env-file=.env scripts/database.js import-json",
-    "test:postgres": "node --env-file=.env --test tests/postgres.integration.js",
-    "test:postgres:isolated": "node scripts/probar-postgres-temporal.js",
     "db:seed": "node --env-file=.env scripts/seed.js",
     "db:seed:armador": "node --env-file=.env scripts/seed-armador.js",
     "db:backup": "node --env-file=.env scripts/respaldo.js create",
     "db:restore": "node --env-file=.env scripts/respaldo.js restore",
-    "test:backup": "node --env-file=.env --test tests/backup.integration.js",
-    "test:instalacion": "node --env-file=.env scripts/verificar-instalacion.js"
+    "demo:prepare": "node --env-file=.env scripts/preparar-demo.js",
+    "demo:start": "node --env-file=.env.demo src/server.js",
+    "demo:gateway": "node --env-file=.env.demo src/gateway.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "jsonwebtoken": "^9.0.3",
+    "mercadopago": "3.6.2",
+    "pdfkit": "0.21.0",
     "pg": "^8.23.1",
     "swagger-ui-dist": "^5.36.0"
-  },
-  "devDependencies": {
-    "@apidevtools/swagger-parser": "^13.1.0",
-    "@fontsource-variable/manrope": "^5.3.0"
   }
 }

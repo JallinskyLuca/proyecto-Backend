@@ -22,6 +22,9 @@
       crossorigin
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./armador.css" />
+    <link rel="stylesheet" href="./carrito.css" />
+    <link rel="stylesheet" href="./pedidos.css" />
     <script type="module" src="./app.js"></script>
   </head>
   <body>
@@ -64,6 +67,15 @@
           >
             Administración
           </button>
+          <button
+            type="button"
+            class="nav-link"
+            data-action="orders"
+            id="nav-orders"
+            hidden
+          >
+            Mis pedidos
+          </button>
         </nav>
         <form class="search-form" id="search-form" role="search">
           <label class="sr-only" for="search-input">Buscar productos</label>
@@ -82,6 +94,17 @@
           <button type="submit">Buscar</button>
         </form>
         <button
+          type="button"
+          class="cart-header-button"
+          id="cart-open"
+          data-action="cart"
+          aria-label="Ver carrito, 0 unidades"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l3 12h11l2-8H6M9 20h.01M18 20h.01" /></svg
+          ><span id="cart-count">0</span>
+        </button>
+        <button
           class="account-button"
           type="button"
           id="account-button"
@@ -96,6 +119,10 @@
       </div>
     </header>
 
+    <p id="demo-notice" class="demo-notice" hidden>
+      Entorno de demostración · productos y stock ficticios. No se realizan
+      cobros.
+    </p>
     <main>
       <section class="hero container" id="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
@@ -256,136 +283,370 @@
           </div>
         </div>
       </section>
+
+      <section
+        id="carrito"
+        class="cart-section container"
+        aria-labelledby="cart-title"
+        hidden
+      >
+        <button type="button" class="text-button" data-action="catalog">
+          Seguir explorando
+        </button>
+        <div class="cart-heading">
+          <div>
+            <h1 id="cart-title" tabindex="-1">Tu carrito</h1>
+            <p>Revisá los productos y elegí las cantidades.</p>
+          </div>
+          <button type="button" class="text-button" id="cart-clear">
+            Vaciar carrito
+          </button>
+        </div>
+        <p id="cart-error" class="form-alert" role="alert" hidden></p>
+        <div class="cart-layout">
+          <div id="cart-lines" class="cart-lines" aria-live="polite"></div>
+          <aside class="cart-summary" aria-labelledby="cart-summary-title">
+            <h2 id="cart-summary-title">Resumen</h2>
+            <p id="cart-summary-count"></p>
+            <p id="cart-storage-note"></p>
+            <p id="cart-availability" hidden></p>
+            <button type="button" class="button secondary" id="cart-signin">
+              Guardar en mi cuenta</button
+            ><button
+              type="button"
+              class="text-button"
+              id="cart-discard-guest"
+              hidden
+            >
+              Descartar selección de este navegador</button
+            ><button type="button" class="text-button" id="cart-refresh">
+              Actualizar carrito
+            </button>
+            <p class="cart-footnote">
+              Precios actuales en pesos argentinos. El carrito no reserva stock
+              ni confirma una compra. No se realizan cobros.
+            </p>
+            <div class="cart-footer">
+              <div class="cart-summary-total">
+                <span id="cart-total-label">Total de tu selección</span
+                ><strong id="cart-total">—</strong>
+              </div>
+              <button
+                type="button"
+                class="button primary"
+                id="cart-checkout"
+                disabled
+              >
+                Pedido no disponible
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+      <section
+        id="pedidos"
+        class="orders-section container"
+        aria-labelledby="orders-title"
+        hidden
+      >
+        <button type="button" class="text-button" data-action="catalog">
+          Volver al catálogo
+        </button>
+        <div class="orders-heading">
+          <div>
+            <h1 id="orders-title" tabindex="-1">Mis pedidos</h1>
+            <p>Tu selección, sus precios y el estado de la reserva.</p>
+          </div>
+          <button type="button" class="button secondary" id="orders-refresh">
+            Actualizar
+          </button>
+        </div>
+        <p class="orders-demo-note">
+          Pedidos de demostración. No se realizan cobros ni envíos.
+        </p>
+        <p id="orders-error" class="form-alert" role="alert" hidden></p>
+        <div id="orders-list" class="orders-list" aria-live="polite"></div>
+        <div class="orders-pagination">
+          <button type="button" class="button secondary" id="orders-prev">
+            Anterior</button
+          ><span id="orders-page"></span
+          ><button type="button" class="button secondary" id="orders-next">
+            Siguiente
+          </button>
+        </div>
+      </section>
+      <dialog
+        id="order-review"
+        class="order-review"
+        aria-labelledby="order-review-title"
+      >
+        <div class="order-review-content">
+          <h2 id="order-review-title">Revisá tu pedido demo</h2>
+          <p id="order-review-note"></p>
+          <div id="order-review-lines"></div>
+          <p class="order-review-total">
+            Total <strong id="order-review-total"></strong>
+          </p>
+          <p id="order-review-error" class="form-alert" role="alert" hidden></p>
+          <div class="order-review-actions">
+            <button
+              type="button"
+              class="button secondary"
+              id="order-review-back"
+            >
+              Volver al carrito</button
+            ><button type="button" class="button primary" id="order-confirm">
+              Confirmar reserva demo
+            </button>
+          </div>
+        </div>
+      </dialog>
       <section
         id="armador"
         class="builder-section container"
         aria-labelledby="builder-title"
         hidden
       >
-        <button type="button" class="text-button" data-action="catalog">
-          Volver al catálogo
-        </button>
-        <div class="builder-heading">
+        <div class="pc-top-actions">
+          <button type="button" class="text-button" data-action="catalog">
+            Volver al catálogo
+          </button>
+
+          <a class="pc-saved-link" href="#saved-builds-title"
+            >Mis PCs guardadas ↗</a
+          >
+        </div>
+        <div class="pc-heading">
           <div>
-            <h1 id="builder-title" tabindex="-1">Armá la base de tu PC.</h1>
-            <p>
-              Elegí un procesador, una motherboard y memoria RAM. Comprobamos
-              sus fichas y consultamos los precios actuales por vos.
+            <h1 id="builder-title" tabindex="-1">Armá tu PC, a tu medida.</h1>
+            <p>Elegí las piezas a tu ritmo. Te acompañamos en cada paso.</p>
+          </div>
+        </div>
+        <fieldset class="pc-platform">
+          <legend>Elegí la memoria de tu PC</legend>
+          <div class="pc-platform-options">
+            <label
+              ><input type="radio" name="pc-platform" value="DDR4" /><span
+                ><strong>DDR4</strong></span
+              ></label
+            ><label
+              ><input type="radio" name="pc-platform" value="DDR5" /><span
+                ><strong>DDR5</strong></span
+              ></label
+            >
+          </div>
+          <p class="small muted">
+            Elegí una generación para ver las piezas de esa plataforma.
+          </p>
+          <p id="pc-platform-feedback" class="small" role="status"></p>
+        </fieldset>
+        <details class="pc-examples">
+          <summary>Empezar con una configuración sugerida</summary>
+          <div class="builder-examples">
+            <button
+              type="button"
+              class="button secondary"
+              data-builder-preset="oficina"
+            >
+              Uso diario · cooler incluido</button
+            ><button
+              type="button"
+              class="button secondary"
+              data-builder-preset="gaming"
+            >
+              Con gráfica · cooler por aire</button
+            ><button
+              type="button"
+              class="button secondary"
+              data-builder-preset="liquida"
+            >
+              Con gráfica · refrigeración líquida</button
+            ><small class="muted"
+              >Selecciones iniciales con productos del catálogo. Revisá las
+              fichas, el precio y el stock en el resumen.</small
+            >
+          </div>
+        </details>
+        <p id="builder-load-error" class="form-alert" role="alert" hidden></p>
+        <!-- Las tarjetas editan estos controles; el servidor valida su selección. -->
+        <form id="builder-form" novalidate hidden>
+          <select name="plataformaMemoria" aria-label="Plataforma de memoria">
+            <option value=""></option>
+            <option value="DDR4">DDR4</option>
+            <option value="DDR5">DDR5</option>
+          </select>
+          <select
+            id="builder-cpu"
+            name="procesadorId"
+            aria-label="procesadorId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="procesadorId" hidden></p>
+          <select
+            id="builder-mb"
+            name="motherboardId"
+            aria-label="motherboardId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="motherboardId" hidden></p>
+          <select
+            id="builder-ram"
+            name="memoriaId"
+            aria-label="memoriaId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="memoriaId" hidden></p>
+          <select
+            id="builder-gpu"
+            name="graficaId"
+            aria-label="graficaId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="graficaId" hidden></p>
+          <select
+            id="builder-disk"
+            name="almacenamientoId"
+            aria-label="almacenamientoId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="almacenamientoId" hidden></p>
+          <select
+            id="builder-cooler"
+            name="refrigeracionId"
+            aria-label="refrigeracionId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="refrigeracionId" hidden></p>
+          <select
+            id="builder-psu"
+            name="fuenteId"
+            aria-label="fuenteId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="fuenteId" hidden></p>
+          <select
+            id="builder-case"
+            name="gabineteId"
+            aria-label="gabineteId"
+            disabled
+          >
+            <option value=""></option>
+          </select>
+          <p data-builder-error="gabineteId" hidden></p>
+          <input name="cantidadMemorias" type="number" value="1" />
+          <p data-builder-error="cantidadMemorias" hidden></p>
+          <input name="cantidadAlmacenamiento" type="number" value="1" />
+          <p data-builder-error="cantidadAlmacenamiento" hidden></p>
+          <select name="refrigeracion" aria-label="Refrigeración">
+            <option value="pendiente">Pendiente</option>
+            <option value="incluida">Incluida</option>
+            <option value="separada">Separada</option>
+          </select>
+          <p data-builder-error="refrigeracion" hidden></p>
+          <div id="builder-radiator-position" hidden>
+            <select name="ubicacionRadiador" aria-label="Posición del radiador">
+              <option value="">Elegí una posición</option>
+              <option value="superior">Superior</option>
+              <option value="frontal">Frontal</option>
+            </select>
+          </div>
+          <p data-builder-error="ubicacionRadiador" hidden></p>
+          <input id="builder-budget" name="presupuesto" type="number" />
+          <p data-builder-error="presupuesto" hidden></p>
+        </form>
+
+        <div class="builder-layout pc-workspace">
+          <div
+            class="builder-summary"
+            aria-label="Resultado de la comprobación"
+          >
+            <p id="builder-instructions" class="pc-step-note">
+              Comprobá tu selección para conocer el precio actual, los
+              conflictos, los datos pendientes y el stock.
+            </p>
+            <button
+              id="builder-submit"
+              class="button primary"
+              type="submit"
+              form="builder-form"
+            >
+              Comprobar mi PC
+            </button>
+            <div id="builder-result" aria-live="polite" hidden></div>
+            <div id="builder-print-actions" hidden>
+              <button
+                id="builder-add-cart"
+                type="button"
+                class="button primary"
+                hidden
+              >
+                Agregar piezas al carrito
+              </button>
+              <button id="builder-pdf" class="button secondary" type="button">
+                Descargar cotización PDF
+              </button>
+              <button id="builder-print" class="button secondary" type="button">
+                Imprimir
+              </button>
+              <p class="small muted">El PDF consulta precios y disponibilidad actuales. No reserva stock.</p>
+              <p id="builder-pdf-message" class="small" role="status" aria-live="polite"></p>
+            </div>
+            <p class="builder-scope-note">
+              La compatibilidad se comprueba según las fichas cargadas. Revisá
+              con el fabricante BIOS, QVL, cables y montaje final. La cotización
+              no reserva stock.
             </p>
           </div>
-          <img src="./assets/motherboard.svg" alt="" width="160" height="117" />
         </div>
-        <div
-          id="builder-load-error"
-          class="form-alert"
-          role="alert"
-          hidden
-        ></div>
-        <div class="builder-layout">
-          <form id="builder-form" novalidate>
-            <div class="builder-step">
-              <span class="builder-step-number" aria-hidden="true">1</span>
+        <section class="saved-builds" aria-labelledby="saved-builds-title">
+          <h2 id="saved-builds-title">Mis PCs</h2>
+          <p id="builder-save-hint" class="muted">
+            Ingresá a tu cuenta para guardar y comparar tus configuraciones.
+          </p>
+          <div id="builder-save-controls" hidden>
+            <form id="builder-save-form" class="builder-save-form">
               <div class="field">
-                <label for="builder-cpu">Procesador</label
-                ><select id="builder-cpu" name="procesadorId" required disabled>
-                  <option value="">Cargando procesadores…</option>
-                </select>
-                <p
-                  class="field-error"
-                  data-builder-error="procesadorId"
-                  hidden
-                ></p>
-                <div id="builder-cpu-preview" class="builder-preview"></div>
+                <label for="builder-name">Nombre de tu configuración</label
+                ><input
+                  id="builder-name"
+                  maxlength="80"
+                  placeholder="Mi próxima PC"
+                  required
+                />
               </div>
-            </div>
-            <div class="builder-step">
-              <span class="builder-step-number" aria-hidden="true">2</span>
-              <div class="field">
-                <label for="builder-mb">Motherboard</label
-                ><select id="builder-mb" name="motherboardId" required disabled>
-                  <option value="">Cargando motherboards…</option>
-                </select>
-                <p
-                  class="field-error"
-                  data-builder-error="motherboardId"
-                  hidden
-                ></p>
-                <div id="builder-mb-preview" class="builder-preview"></div>
-              </div>
-            </div>
-            <div class="builder-step">
-              <span class="builder-step-number" aria-hidden="true">3</span>
-              <div>
-                <div class="field">
-                  <label for="builder-ram">Memoria RAM</label
-                  ><select id="builder-ram" name="memoriaId" required disabled>
-                    <option value="">Cargando memorias…</option>
-                  </select>
-                  <p
-                    class="field-error"
-                    data-builder-error="memoriaId"
-                    hidden
-                  ></p>
-                  <div id="builder-ram-preview" class="builder-preview"></div>
-                </div>
-                <div class="field builder-quantity">
-                  <label for="builder-quantity"
-                    >Unidades del producto de RAM</label
-                  ><input
-                    id="builder-quantity"
-                    name="cantidadMemorias"
-                    type="number"
-                    min="1"
-                    max="8"
-                    step="1"
-                    value="1"
-                    required
-                  />
-                  <p class="field-hint">
-                    Una unidad puede ser un kit de varios módulos. También
-                    comprobamos cuántas ranuras ocupa.
-                  </p>
-                  <p
-                    class="field-error"
-                    data-builder-error="cantidadMemorias"
-                    hidden
-                  ></p>
-                </div>
-              </div>
-            </div>
-            <div class="builder-form-actions">
-              <button
-                id="builder-submit"
-                class="button primary"
-                type="submit"
-                disabled
+              <button id="builder-save" class="button primary" type="submit">
+                Guardar selección</button
+              ><button
+                id="builder-save-new"
+                class="button secondary"
+                type="button"
               >
-                Comprobar compatibilidad</button
-              ><button id="builder-refresh" class="text-button" type="button">
-                Actualizar opciones
+                Guardar como nueva
               </button>
-            </div>
-          </form>
-          <aside
-            class="builder-summary"
-            aria-labelledby="builder-summary-title"
-          >
-            <h2 id="builder-summary-title">Tu selección</h2>
-            <p id="builder-instructions" class="muted">
-              Elegí los tres componentes para consultar compatibilidad, total y
-              disponibilidad.
+            </form>
+            <p class="small muted">
+              Se guarda una cotización de referencia. Al recuperarla consultamos
+              precios y disponibilidad actuales.
             </p>
-            <div id="builder-result" aria-live="polite" hidden></div>
-            <div class="builder-scope-note">
-              <strong>Una comprobación básica</strong>
-              <p>
-                No incluye gabinete, fuente, refrigeración ni otros componentes.
-                Antes de comprar hay que confirmar modelos, soporte de CPU, BIOS
-                y memoria con el fabricante.
-              </p>
-            </div>
-          </aside>
-        </div>
+            <div id="builder-saved-list"></div>
+          </div>
+          <p id="builder-save-message" role="status" class="muted"></p>
+          <div id="builder-compare" hidden></div>
+        </section>
       </section>
     </main>
 
@@ -577,7 +838,7 @@
             id="edit-name"
             name="nombre"
             type="text"
-            maxlength="120"
+            maxlength="300"
             required
             placeholder="Ej. Teclado mecánico"
           />
@@ -653,157 +914,11 @@
           >
           <p class="field-error" data-error="activo" hidden></p>
         </div>
-        <fieldset class="component-fields" data-full-field id="spec-fields">
-          <legend>Ficha para el armador · opcional</legend>
-          <p class="field-hint">
-            Cargá los datos del modelo concreto. El nombre y la categoría no
-            determinan su compatibilidad.
-          </p>
-          <div class="field">
-            <label for="spec-type">Tipo de componente</label
-            ><select id="spec-type" name="especificaciones.tipo">
-              <option value="">Sin ficha de PC</option>
-              <option value="procesador">Procesador</option>
-              <option value="motherboard">Motherboard</option>
-              <option value="memoria">Memoria RAM</option>
-            </select>
-            <p
-              class="field-error"
-              data-error="especificaciones.tipo"
-              hidden
-            ></p>
-          </div>
-          <div class="field" data-spec-types="procesador motherboard" hidden>
-            <label for="spec-socket">Socket</label
-            ><input
-              id="spec-socket"
-              name="especificaciones.socket"
-              maxlength="20"
-              placeholder="Ej. AM4, AM5 o LGA1700"
-            />
-            <p
-              class="field-error"
-              data-error="especificaciones.socket"
-              hidden
-            ></p>
-          </div>
-          <div class="form-grid" data-spec-types="motherboard memoria" hidden>
-            <div class="field">
-              <label for="spec-memory-type">Tipo de memoria</label
-              ><select
-                id="spec-memory-type"
-                name="especificaciones.tipoMemoria"
-              >
-                <option value="DDR4">DDR4</option>
-                <option value="DDR5">DDR5</option>
-              </select>
-              <p
-                class="field-error"
-                data-error="especificaciones.tipoMemoria"
-                hidden
-              ></p>
-            </div>
-            <div class="field">
-              <label for="spec-memory-format">Formato de memoria</label
-              ><select
-                id="spec-memory-format"
-                name="especificaciones.formatoMemoria"
-              >
-                <option value="DIMM">DIMM · escritorio</option>
-                <option value="SO-DIMM">SO-DIMM · compacto</option>
-              </select>
-              <p
-                class="field-error"
-                data-error="especificaciones.formatoMemoria"
-                hidden
-              ></p>
-            </div>
-          </div>
-          <div class="form-grid" data-spec-types="motherboard" hidden>
-            <div class="field">
-              <label for="spec-slots">Ranuras de memoria</label
-              ><input
-                id="spec-slots"
-                name="especificaciones.ranurasMemoria"
-                type="number"
-                min="1"
-                max="8"
-                step="1"
-              />
-              <p
-                class="field-error"
-                data-error="especificaciones.ranurasMemoria"
-                hidden
-              ></p>
-            </div>
-            <div class="field">
-              <label for="spec-max-memory">Memoria máxima en GB</label
-              ><input
-                id="spec-max-memory"
-                name="especificaciones.memoriaMaxGb"
-                type="number"
-                min="1"
-                max="2048"
-                step="1"
-              />
-              <p
-                class="field-error"
-                data-error="especificaciones.memoriaMaxGb"
-                hidden
-              ></p>
-            </div>
-          </div>
-          <div class="form-grid" data-spec-types="memoria" hidden>
-            <div class="field">
-              <label for="spec-capacity">Capacidad del producto en GB</label
-              ><input
-                id="spec-capacity"
-                name="especificaciones.capacidadGb"
-                type="number"
-                min="1"
-                max="2048"
-                step="1"
-              />
-              <p
-                class="field-error"
-                data-error="especificaciones.capacidadGb"
-                hidden
-              ></p>
-            </div>
-            <div class="field">
-              <label for="spec-modules">Módulos por unidad o kit</label
-              ><input
-                id="spec-modules"
-                name="especificaciones.modulos"
-                type="number"
-                min="1"
-                max="8"
-                step="1"
-              />
-              <p
-                class="field-error"
-                data-error="especificaciones.modulos"
-                hidden
-              ></p>
-            </div>
-          </div>
-          <div data-spec-types="procesador motherboard memoria" hidden>
-            <label class="check-label"
-              ><input
-                type="checkbox"
-                name="especificaciones.demostracion"
-                id="spec-demo"
-                checked
-              />
-              Ficha de demostración para practicar</label
-            >
-            <p
-              class="field-error"
-              data-error="especificaciones.demostracion"
-              hidden
-            ></p>
-          </div>
-        </fieldset>
+        <fieldset
+          class="component-fields"
+          data-full-field
+          id="spec-fields"
+        ></fieldset>
         <div class="form-actions">
           <button
             class="button secondary"

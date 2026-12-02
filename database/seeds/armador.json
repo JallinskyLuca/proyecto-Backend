@@ -84,5 +84,317 @@
       "modulos": 2,
       "demostracion": true
     }
+  },
+  {
+    "sku": "GEB-PC-CPU-BOX",
+    "producto": {
+      "nombre": "Procesador AM4 BOX con cooler de demostración",
+      "categoria": "Componentes",
+      "precio": 180000,
+      "marca": "GEB Demo",
+      "imagen": "procesador",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "procesador",
+      "socket": "AM4",
+      "graficaIntegrada": true,
+      "consumoW": 65,
+      "fuenteMinW": 450,
+      "presentacion": "BOX",
+      "incluyeCooler": true,
+      "coolerIncluidoNombre": "Cooler de fábrica de demostración",
+      "coolerIncluidoAlturaMm": 60,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-CPU-TRAY",
+    "producto": {
+      "nombre": "Procesador AM4 sin cooler de demostración",
+      "categoria": "Componentes",
+      "precio": 165000,
+      "marca": "GEB Demo",
+      "imagen": "procesador",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "procesador",
+      "socket": "AM4",
+      "graficaIntegrada": false,
+      "consumoW": 65,
+      "fuenteMinW": 450,
+      "presentacion": "TRAY",
+      "incluyeCooler": false,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-MB",
+    "producto": {
+      "nombre": "Motherboard AM4 Micro-ATX de demostración",
+      "categoria": "Componentes",
+      "precio": 130000,
+      "marca": "GEB Demo",
+      "imagen": "motherboard",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "motherboard",
+      "socket": "AM4",
+      "tipoMemoria": "DDR4",
+      "formatoMemoria": "DIMM",
+      "ranurasMemoria": 4,
+      "memoriaMaxGb": 128,
+      "formatoPlaca": "MICRO-ATX",
+      "eps8": 1,
+      "salidaVideo": true,
+      "puertosSata": 4,
+      "ranurasNvme": 2,
+      "formatosM2": [
+        "2280"
+      ],
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-RAM",
+    "producto": {
+      "nombre": "Kit RAM DDR4 16 GB perfil bajo de demostración",
+      "categoria": "Componentes",
+      "precio": 55000,
+      "marca": "GEB Demo",
+      "imagen": "memoria",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "memoria",
+      "tipoMemoria": "DDR4",
+      "formatoMemoria": "DIMM",
+      "capacidadGb": 16,
+      "modulos": 2,
+      "alturaMm": 32,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-GPU",
+    "producto": {
+      "nombre": "Gráfica 8 GB doble ranura de demostración",
+      "categoria": "Componentes",
+      "precio": 240000,
+      "marca": "GEB Demo",
+      "imagen": "grafica",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "grafica",
+      "largoMm": 280,
+      "slots": 2,
+      "consumoW": 200,
+      "fuenteMinW": 550,
+      "pcie6": 0,
+      "pcie8": 1,
+      "gpu16": 0,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-CASE",
+    "producto": {
+      "nombre": "Gabinete ATX amplio de demostración",
+      "categoria": "Componentes",
+      "precio": 80000,
+      "marca": "GEB Demo",
+      "imagen": "gabinete",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "gabinete",
+      "formatosPlaca": [
+        "ATX",
+        "MICRO-ATX",
+        "MINI-ITX"
+      ],
+      "gpuMaxMm": 330,
+      "slots": 7,
+      "coolerMaxMm": 160,
+      "formatosFuente": [
+        "ATX"
+      ],
+      "fuenteMaxMm": 220,
+      "bahias25": 2,
+      "bahias35": 1,
+      "radiadorSuperiorMm": 240,
+      "grosorSuperiorMm": 60,
+      "radiadorFrontalMm": 360,
+      "grosorFrontalMm": 60,
+      "gpuConRadiadorFrontalMm": 280,
+      "demostracion": true,
+      "radiadoresSuperiores": [
+        "120",
+        "240"
+      ],
+      "radiadoresFrontales": [
+        "120",
+        "240",
+        "360"
+      ]
+    }
+  },
+  {
+    "sku": "GEB-PC-CASE-MINI",
+    "producto": {
+      "nombre": "Gabinete Mini-ITX compacto de demostración",
+      "categoria": "Componentes",
+      "precio": 65000,
+      "marca": "GEB Demo",
+      "imagen": "gabinete",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "gabinete",
+      "formatosPlaca": [
+        "MINI-ITX"
+      ],
+      "gpuMaxMm": 200,
+      "slots": 2,
+      "coolerMaxMm": 55,
+      "formatosFuente": [
+        "SFX"
+      ],
+      "fuenteMaxMm": 130,
+      "bahias25": 1,
+      "bahias35": 0,
+      "radiadorSuperiorMm": 0,
+      "grosorSuperiorMm": 0,
+      "radiadorFrontalMm": 0,
+      "grosorFrontalMm": 0,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-PSU",
+    "producto": {
+      "nombre": "Fuente ATX 650 W de demostración",
+      "categoria": "Componentes",
+      "precio": 75000,
+      "marca": "GEB Demo",
+      "imagen": "fuente",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "fuente",
+      "potenciaW": 650,
+      "formatoFuente": "ATX",
+      "largoMm": 160,
+      "eps8": 2,
+      "pcie6": 0,
+      "pcie8": 2,
+      "gpu16": 0,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-PSU-SMALL",
+    "producto": {
+      "nombre": "Fuente SFX 300 W de demostración",
+      "categoria": "Componentes",
+      "precio": 40000,
+      "marca": "GEB Demo",
+      "imagen": "fuente",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "fuente",
+      "potenciaW": 300,
+      "formatoFuente": "SFX",
+      "largoMm": 100,
+      "eps8": 1,
+      "pcie6": 0,
+      "pcie8": 0,
+      "gpu16": 0,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-AIR",
+    "producto": {
+      "nombre": "Cooler por aire de torre de demostración",
+      "categoria": "Componentes",
+      "precio": 38000,
+      "marca": "GEB Demo",
+      "imagen": "procesador",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "refrigeracion",
+      "tecnologia": "AIRE",
+      "sockets": [
+        "AM4",
+        "AM5"
+      ],
+      "alturaMm": 155,
+      "ramMaxMm": 40,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-AIO",
+    "producto": {
+      "nombre": "Refrigeración líquida 240 mm de demostración",
+      "categoria": "Componentes",
+      "precio": 95000,
+      "marca": "GEB Demo",
+      "imagen": "procesador",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "refrigeracion",
+      "tecnologia": "LIQUIDA",
+      "sockets": [
+        "AM4",
+        "AM5"
+      ],
+      "radiadorMm": "240",
+      "grosorMm": 55,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-NVME",
+    "producto": {
+      "nombre": "SSD NVMe 1 TB de demostración",
+      "categoria": "Componentes",
+      "precio": 70000,
+      "marca": "GEB Demo",
+      "imagen": "almacenamiento",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "almacenamiento",
+      "conexion": "NVME",
+      "formato": "2280",
+      "capacidadGb": 1000,
+      "demostracion": true
+    }
+  },
+  {
+    "sku": "GEB-PC-SATA",
+    "producto": {
+      "nombre": "SSD SATA 500 GB de demostración",
+      "categoria": "Componentes",
+      "precio": 40000,
+      "marca": "GEB Demo",
+      "imagen": "almacenamiento",
+      "descripcion": "Ejemplo ficticio para practicar el armador. Las medidas y conexiones son ilustrativas; no representan un modelo comercial verificado."
+    },
+    "especificaciones": {
+      "tipo": "almacenamiento",
+      "conexion": "SATA",
+      "formato": "2.5",
+      "capacidadGb": 500,
+      "demostracion": true
+    }
   }
 ]

@@ -9,6 +9,8 @@ import { usuarioPublico } from "./usuariosService.js";
 import { randomUUID } from "node:crypto";
 import { hashSesion } from "./sesionesService.js";
 import { validarCambioPassword } from "../validators/validaciones.js";
+// Mantener el costo bcrypt también cuando el email no existe; el resultado sigue siendo 401.
+const hashInexistente = bcrypt.hashSync("cuenta-inexistente-sin-acceso", 10);
 
 export async function registrarUsuario(body) {
     const { email, password } = validarCredenciales(body, { registro: true });
@@ -29,7 +31,8 @@ export async function registrarUsuario(body) {
 export async function iniciarSesion(body) {
     const { email, password } = validarCredenciales(body);
     const usuario = await usuarios.obtenerPorEmail(email);
-    if (!usuario || !(await bcrypt.compare(password, usuario.password))) {
+    const coincide = await bcrypt.compare(password, usuario?.password ?? hashInexistente);
+    if (!usuario || !coincide) {
         throw new ApiError(
             401,
             "Credenciales inválidas (email o contraseña incorrectos)",

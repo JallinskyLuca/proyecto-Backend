@@ -4,7 +4,7 @@ node_modules/
 .env
 .env.*
 !.env.example
-.review-tmp-*/
-.test-tmp-*/
+!.env.demo.example
+tmp/pdfs/
 postman/*.postman_environment*.json
 !postman/*.postman_environment.example.json

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { obtenerConfiguracionPostgres } from "../config/database.js";
 
-export const carpetaRespaldos = fileURLToPath(
+const carpetaRespaldos = fileURLToPath(
     new URL("../../.backups/", import.meta.url),
 );
 function ejecutar(nombre, args) {

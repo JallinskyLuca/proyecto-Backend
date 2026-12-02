@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "GEB Hardware API",
-    "version": "1.0.0",
-    "description": "Proyecto educativo de catálogo de informática y electrónica. Node.js, Express y PostgreSQL local; almacenamiento JSON alternativo. Operaciones marcadas «administrador» requieren rol admin actual. Registro siempre crea rol usuario; la promoción se realiza por CLI. Contraseñas y tokens se ingresan solo en esta instalación. Tamaño máximo del cuerpo: 100kb. Sin pagos, envíos ni compras."
+    "version": "1.7.0",
+    "description": "Proyecto educativo GEB Hardware. Node.js, Express y PostgreSQL local; JSON alternativo. Carrito y pedidos demo con reservas. Integración de Mercado Pago de prueba configurable y deshabilitada por defecto. Sin compras reales ni envíos. No se reciben tarjetas en este backend. Registro crea rol usuario. Tamaño máximo del cuerpo: 100kb; gateway: 20kb. Seguridad HTTP: acceso local mediante localhost/127.0.0.1, mismo origen para navegador y JSON sin compresión para cuerpos. Cuota general /api: 300 solicitudes/minuto/IP, además de límites por operación. Respuestas API no-store. Postman sin Origin y Webhooks HMAC siguen admitidos; no usar credenciales en URL."
   },
   "servers": [
     {
@@ -29,6 +29,25 @@
     },
     {
       "name": "Armador"
+    },
+    {
+      "name": "Mis PCs"
+    },
+    {
+      "name": "Carrito",
+      "description": "30 productos distintos, 10 unidades por producto. No reserva stock. Respuestas no-store. 120 solicitudes/minuto por IP."
+    },
+    {
+      "name": "Pedidos demo",
+      "description": "Solo APP_MODE=demo y PostgreSQL aislado. Reserva temporal y copia histórica de precios. Cada cuenta consulta sus propios pedidos. El stock físico solo se descuenta tras pago de prueba aprobado y verificado."
+    },
+    {
+      "name": "Pagos de prueba",
+      "description": "Checkout Pro vía Orders API, solo vendedor y datos sandbox en la demo aislada. Deshabilitado por defecto. La aprobación se verifica con el proveedor antes de consumir la reserva y registrar una salida única."
+    },
+    {
+      "name": "PDF",
+      "description": "Cotizaciones actuales y comprobantes privados de compras demo."
     }
   ],
   "paths": {
@@ -63,7 +82,7 @@
         ],
         "operationId": "registrarUsuario",
         "summary": "Registrar una cuenta con rol usuario",
-        "description": "No acepta rol ni devuelve token. Iniciar sesión por separado.",
+        "description": "No acepta rol ni devuelve token. Iniciar sesión por separado. Límite: 10 intentos por hora e IP; responde 429 con Retry-After al superarlo.",
         "requestBody": {
           "required": true,
           "content": {
@@ -107,6 +126,9 @@
           "400": {
             "$ref": "#/components/responses/E400"
           },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
           "409": {
             "$ref": "#/components/responses/E409"
           },
@@ -115,6 +137,9 @@
           },
           "415": {
             "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -181,6 +206,9 @@
           "401": {
             "$ref": "#/components/responses/E401"
           },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
           "413": {
             "$ref": "#/components/responses/E413"
           },
@@ -237,6 +265,12 @@
           "401": {
             "$ref": "#/components/responses/E401"
           },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -268,6 +302,12 @@
           },
           "401": {
             "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -313,6 +353,9 @@
           },
           "401": {
             "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
           },
           "409": {
             "$ref": "#/components/responses/E409"
@@ -469,6 +512,9 @@
           "403": {
             "$ref": "#/components/responses/E403"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -546,6 +592,9 @@
           "415": {
             "$ref": "#/components/responses/E415"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -587,6 +636,12 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -653,8 +708,14 @@
           "401": {
             "$ref": "#/components/responses/E401"
           },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
           "404": {
             "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -729,6 +790,9 @@
           },
           "415": {
             "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -807,6 +871,9 @@
           "415": {
             "$ref": "#/components/responses/E415"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -865,6 +932,9 @@
           },
           "404": {
             "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -965,6 +1035,9 @@
           "404": {
             "$ref": "#/components/responses/E404"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -1056,6 +1129,9 @@
           "415": {
             "$ref": "#/components/responses/E415"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -1097,6 +1173,12 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -1167,6 +1249,9 @@
           },
           "415": {
             "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -1257,6 +1342,9 @@
           "415": {
             "$ref": "#/components/responses/E415"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
           }
@@ -1300,8 +1388,14 @@
           "400": {
             "$ref": "#/components/responses/E400"
           },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
           "409": {
             "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
           },
           "500": {
             "$ref": "#/components/responses/E500"
@@ -1316,7 +1410,7 @@
         ],
         "operationId": "validarConfiguracion",
         "summary": "Validar compatibilidad y cotizar en el backend",
-        "description": "Lee los tres productos en una misma vista SQL. Comprueba tipo, socket, DDR, formato, ranuras y capacidad. Una combinación incompatible devuelve 200 con compatible:false y errores. disponible es independiente. No acepta precios del cliente, no reserva stock ni guarda configuraciones. No verifica BIOS, soporte específico de CPU, QVL, fuente, gabinete ni refrigeración. Elegir IDs reales de /opciones; el ejemplo es ilustrativo.",
+        "description": "Valida componentes y cotiza desde el almacenamiento. Incluye cooler del CPU solo con confirmación explícita de la ficha/presentación; no lo cobra ni descuenta dos veces. Sin datos devuelve pendientes y compatible:null. Incompatibilidades de negocio devuelven 200/compatible:false; IDs ausentes o inactivos 404. No reserva stock. Potencia y montaje son comprobaciones orientativas de las fichas, no una certificación.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1325,9 +1419,11 @@
                 "$ref": "#/components/schemas/Seleccion"
               },
               "example": {
-                "procesadorId": 7,
-                "motherboardId": 13,
-                "memoriaId": 8,
+                "modo": "completo",
+                "procesadorId": 1,
+                "motherboardId": 2,
+                "memoriaId": 3,
+                "refrigeracion": "incluida",
                 "cantidadMemorias": 1
               }
             }
@@ -1362,6 +1458,9 @@
           "400": {
             "$ref": "#/components/responses/E400"
           },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
           "404": {
             "$ref": "#/components/responses/E404"
           },
@@ -1374,8 +1473,1627 @@
           "415": {
             "$ref": "#/components/responses/E415"
           },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
           "500": {
             "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/configuraciones/mias": {
+      "get": {
+        "tags": [
+          "Mis PCs"
+        ],
+        "operationId": "listarMisPcs",
+        "summary": "Listar mis configuraciones guardadas",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasta 100 registros de la cuenta actual, más recientes primero.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Armado"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mis PCs"
+        ],
+        "operationId": "guardarMiPc",
+        "summary": "Guardar selección con cotización del servidor",
+        "description": "Admite configuraciones incompletas para seguir después. No recibe cotización ni usuarioId. Máximo 100 por cuenta. No reserva inventario.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArmadoEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Configuración guardada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Armado"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/configuraciones/mias/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Mis PCs"
+        ],
+        "operationId": "obtenerMiPc",
+        "summary": "Recuperar mi PC y consultar precios actuales",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Referencia guardada y consulta actual, sin modificar la referencia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ArmadoActual"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mis PCs"
+        ],
+        "operationId": "actualizarMiPc",
+        "summary": "Actualizar mi selección y su referencia",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArmadoEntrada"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración actualizada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Armado"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mis PCs"
+        ],
+        "operationId": "eliminarMiPc",
+        "summary": "Eliminar mi configuración",
+        "description": "Solo afecta un registro de la cuenta actual. No borra productos ni movimientos. Una cuenta distinta recibe 404.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuración eliminada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/entorno": {
+      "get": {
+        "tags": [
+          "Estado"
+        ],
+        "operationId": "entorno",
+        "summary": "Consultar el modo y las capacidades públicas",
+        "description": "Información pública de la instalación; sin secretos.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "No devuelve credenciales ni conexión.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "status",
+                    "data"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/EntornoPublico"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/carrito/cotizar": {
+      "post": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "cotizarCarrito",
+        "summary": "Cotizar una selección de visitante",
+        "description": "No admite query params ni precios/usuarioId. ",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CotizarCarrito"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carrito": {
+      "get": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "listarCarrito",
+        "summary": "Consultar mi carrito",
+        "description": "No admite query params ni precios/usuarioId. ",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "vaciarCarrito",
+        "summary": "Vaciar mi carrito",
+        "description": "No admite query params ni precios/usuarioId. ",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionCarrito"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carrito/items": {
+      "post": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "agregarCarrito",
+        "summary": "Agregar unidades",
+        "description": "No admite query params ni precios/usuarioId. ",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgregarCarrito"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carrito/importar": {
+      "post": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "importarCarrito",
+        "summary": "Sincronizar selección de visitante",
+        "description": "No admite query params ni precios/usuarioId. Combina con la cantidad mayor; repetir no suma otra vez.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportarCarrito"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carrito/items/{productoId}": {
+      "parameters": [
+        {
+          "name": "productoId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        }
+      ],
+      "patch": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "cantidadCarrito",
+        "summary": "Cambiar cantidad",
+        "description": "No admite query params ni precios/usuarioId. ",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CantidadCarrito"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Carrito"
+        ],
+        "operationId": "quitarCarrito",
+        "summary": "Quitar producto",
+        "description": "No admite query params ni precios/usuarioId. ",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Precios actuales; no crea pedidos ni movimientos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCarrito"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionCarrito"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos": {
+      "get": {
+        "tags": [
+          "Pedidos demo"
+        ],
+        "operationId": "listarPedidosPropios",
+        "summary": "Consultar mis pedidos paginados",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Solo demo. Límite general: 60 peticiones por minuto e IP. Respuesta no-store. No acepta propietario, precios ni estados proporcionados por el cliente. Ordenados por ID descendente. El estado efectivo es vencido al cumplirse venceEn, aunque el proceso de actualización aún no haya persistido ese estado.",
+        "responses": {
+          "200": {
+            "description": "Operación completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaPedidos"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "pagina",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Pedidos demo"
+        ],
+        "operationId": "crearPedidoDemo",
+        "summary": "Confirmar pedido y reservar sus unidades",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Solo demo. Límite general: 60 peticiones por minuto e IP. Respuesta no-store. No acepta propietario, precios ni estados proporcionados por el cliente. Hasta 10 confirmaciones/minuto/cuenta y tres pedidos pendientes no vencidos. Copiar version y revision de GET /api/carrito. Misma clave y contenido devuelve el pedido original (200); contenido distinto, carrito/precios cambiados o unidades insuficientes devuelve 409 sin crear otro pedido. Primera creación: 201. Congela precios y vacía el carrito en una transacción; reserva por RESERVA_MINUTOS (15 predeterminado).",
+        "responses": {
+          "200": {
+            "description": "Operación completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCrearPedido"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Pedido creado y unidades reservadas. No se efectuó ningún cobro.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaCrearPedido"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoEntrada"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{id}": {
+      "get": {
+        "tags": [
+          "Pedidos demo"
+        ],
+        "operationId": "obtenerPedidoPropio",
+        "summary": "Consultar un pedido propio",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Solo demo. Límite general: 60 peticiones por minuto e IP. Respuesta no-store. No acepta propietario, precios ni estados proporcionados por el cliente.",
+        "responses": {
+          "200": {
+            "description": "Operación completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaPedido"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ]
+      }
+    },
+    "/api/pedidos/{id}/cancelar": {
+      "post": {
+        "tags": [
+          "Pedidos demo"
+        ],
+        "operationId": "cancelarPedidoPropio",
+        "summary": "Cancelar una reserva propia",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Solo demo. Límite general: 60 peticiones por minuto e IP. Respuesta no-store. No acepta propietario, precios ni estados proporcionados por el cliente. Repetible: un pedido ya cancelado o vencido conserva su estado. Un pedido ajeno responde 404. Libera las reservas sin aumentar el stock físico ni registrar una entrada. No repone artículos en el carrito. Un pedido confirmado o en revisión responde 409; cancelar una reserva no reembolsa pagos.",
+        "responses": {
+          "200": {
+            "description": "Operación completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaPedido"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{id}/checkout": {
+      "post": {
+        "tags": [
+          "Pagos de prueba"
+        ],
+        "operationId": "iniciarCheckoutPrueba",
+        "summary": "Obtener checkout de prueba de un pedido propio",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutDemo"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "description": "Solo demo con MP_HABILITADO=true y configuración de prueba válida. Cuerpo vacío. 5/minuto/cuenta combinado con conciliar. Checkout Pro vía Orders API: valida vendedor test_user, crea type=online y processing_mode=manual con importes string e idempotencia estable. Verifica ID ORDTST, receptor, país ARG, ARS, referencia, líneas, total, vigencia y checkout_url vinculado al mismo order_id. Una sola creación por pedido; respuesta perdida se concilia sin repetir POST. No inicia checkout con menos de un minuto de reserva. No acepta importes, URLs o estados del cliente ni envía datos personales de GEB al proveedor."
+      }
+    },
+    "/api/pedidos/{id}/conciliar": {
+      "post": {
+        "tags": [
+          "Pagos de prueba"
+        ],
+        "operationId": "conciliarPagoPrueba",
+        "summary": "Consultar el pago de prueba en Mercado Pago",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación completada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespuestaPedido"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        },
+        "description": "Solo propietario; cuerpo vacío. 5/minuto/cuenta combinado con checkout. Consulta GET /v1/orders/{id}; si se perdió la creación busca por referencia y fechas de la reserva, máximo cinco resultados. Verifica order de prueba ORDTST, vendedor, ARG, ARS, ítems y total exacto. Solo processed/accredited con una transacción de tarjeta acreditada completa y una cuota puede confirmar. Tardíos, múltiples, devoluciones, contracargos o datos incoherentes pasan a revisión sin repetir salidas. No confía en la URL de retorno. Los estados de pago del DTO se normalizan a approved, pending, in_process, authorized, rejected, cancelled, refunded o desconocido."
+      }
+    },
+    "/api/webhooks/mercadopago": {
+      "post": {
+        "tags": [
+          "Pagos de prueba"
+        ],
+        "operationId": "recibirWebhookMercadoPago",
+        "summary": "Recibir una notificación firmada de order de prueba",
+        "security": [],
+        "description": "Sin JWT; requiere HMAC del SDK con data.id normalizado a minúsculas y timestamp dentro de cinco minutos. Solo type=order, live_mode=false y vendedor esperado; data.id coincide con la query firmada y debe identificar una order ORDTST. Persiste identificador y clave antes del 200. Deduplica reenvíos; el worker consulta GET /v1/orders/{id} antes de cambiar pedidos en una transacción. El cuerpo no aprueba compras. 120/min/IP en la app; en el gateway es un límite agregado del túnel, con JSON 20kb. Túnel solo al gateway 3013, sin auth, catálogo ni administración.",
+        "parameters": [
+          {
+            "name": "data.id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[Oo][Rr][Dd][Tt][Ss][Tt][A-Za-z0-9]{20,40}$"
+            }
+          },
+          {
+            "name": "x-signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "ts=TIMESTAMP,v1=HMAC_HEX. El manifiesto usa data.id en minúsculas. No pegar el secreto; la firma la envía Mercado Pago."
+          },
+          {
+            "name": "x-request-id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "order"
+                    ]
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[Oo][Rr][Dd][Tt][Ss][Tt][A-Za-z0-9]{20,40}$"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ]
+                  },
+                  "live_mode": {
+                    "type": "boolean",
+                    "enum": [
+                      false
+                    ]
+                  },
+                  "user_id": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[0-9]{1,24}$"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    ],
+                    "description": "User ID del vendedor de prueba configurado."
+                  }
+                },
+                "required": [
+                  "type",
+                  "data",
+                  "live_mode",
+                  "user_id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Notificación persistida o duplicada; todavía no implica un pago confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mensaje"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/configuraciones/pdf": {
+      "post": {
+        "tags": [
+          "PDF"
+        ],
+        "operationId": "descargarCotizacionPdf",
+        "summary": "Descargar cotización PDF desde una selección",
+        "security": [],
+        "description": "Público. Reutiliza la validación del armador: solo IDs, cantidades y opciones admitidas; precios/fichas/stock se vuelven a consultar en el servidor. Incluye cooler de fábrica a costo cero cuando corresponde. Admite combinaciones incompletas o incompatibles y muestra sus observaciones; requiere CPU, motherboard y RAM válidos. No acepta precios, HTML, imágenes, URL o rutas. No admite query. Las dos rutas PDF comparten 10 solicitudes/minuto/IP; máximo 12 páginas y 3 MiB. No reserva stock.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Seleccion"
+              },
+              "example": {
+                "modo": "completo",
+                "procesadorId": 1,
+                "motherboardId": 2,
+                "memoriaId": 3,
+                "refrigeracion": "incluida",
+                "cantidadMemorias": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PDF generado con logo y fuentes locales, totales exactos y páginas numeradas.",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "attachment con nombre generado por el servidor."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/pedidos/{id}/pdf": {
+      "get": {
+        "tags": [
+          "PDF"
+        ],
+        "operationId": "descargarComprobantePdf",
+        "summary": "Descargar el comprobante de un pedido demo confirmado propio",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "description": "Solo propietario y base demo. Comprueba JWT/sesión, propiedad y pago aprobado verificado; pedido ajeno o inexistente: 404, incluso para admin. Un pedido sin pago confirmado devuelve 409. Usa precios/cantidades/SKU históricos del pedido, sin recalcular el catálogo. No contiene correo, tokens, referencias privadas ni datos de tarjeta. No admite query. Comparte el límite de PDF de 10/min/IP y conserva el límite general de pedidos. Descargar no genera pagos ni movimientos de stock.",
+        "responses": {
+          "200": {
+            "description": "PDF generado con logo y fuentes locales, totales exactos y páginas numeradas.",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "attachment con nombre generado por el servidor."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
           }
         }
       }
@@ -1632,25 +3350,67 @@
               "procesador"
             ]
           },
-          "socket": {
-            "type": "string",
-            "maxLength": 20,
-            "minLength": 2,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{1,19}$",
-            "example": "AM4",
-            "description": "Se normaliza a mayúsculas."
-          },
           "demostracion": {
             "type": "boolean",
-            "default": true,
-            "description": "false indica carga manual; no certifica compatibilidad real."
+            "default": true
+          },
+          "socket": {
+            "description": "Socket",
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "presentacion": {
+            "description": "Presentación",
+            "type": "string",
+            "enum": [
+              "BOX",
+              "TRAY",
+              "OTRA"
+            ]
+          },
+          "incluyeCooler": {
+            "description": "Incluye cooler en esta presentación. Omitir si no se conoce; false confirma ausencia.",
+            "type": "boolean"
+          },
+          "coolerIncluidoNombre": {
+            "description": "Nombre del cooler incluido",
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "coolerIncluidoAlturaMm": {
+            "description": "Altura del cooler incluido (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 1
+          },
+          "graficaIntegrada": {
+            "description": "Tiene gráficos integrados. Omitir si no se conoce; false confirma ausencia.",
+            "type": "boolean"
+          },
+          "consumoW": {
+            "description": "Consumo orientativo del procesador (W)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 1
+          },
+          "fuenteMinW": {
+            "description": "Fuente mínima recomendada para el sistema (W)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 1
           }
         },
         "required": [
           "tipo",
           "socket"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Los datos de cooler dependen de la presentación exacta: no se infieren por el nombre, ni por BOX/TRAY. Nombre y altura del cooler solo se aceptan con incluyeCooler:true."
       },
       "FichaMotherboard": {
         "type": "object",
@@ -1661,15 +3421,18 @@
               "motherboard"
             ]
           },
+          "demostracion": {
+            "type": "boolean",
+            "default": true
+          },
           "socket": {
+            "description": "Socket",
             "type": "string",
-            "maxLength": 20,
-            "minLength": 2,
-            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{1,19}$",
-            "example": "AM4",
-            "description": "Se normaliza a mayúsculas."
+            "maxLength": 120,
+            "minLength": 1
           },
           "tipoMemoria": {
+            "description": "Generación de RAM",
             "type": "string",
             "enum": [
               "DDR4",
@@ -1677,6 +3440,7 @@
             ]
           },
           "formatoMemoria": {
+            "description": "Formato de RAM",
             "type": "string",
             "enum": [
               "DIMM",
@@ -1684,19 +3448,70 @@
             ]
           },
           "ranurasMemoria": {
+            "description": "Ranuras de RAM",
             "type": "integer",
             "minimum": 1,
-            "maximum": 8
+            "maximum": 8,
+            "example": 1
           },
           "memoriaMaxGb": {
+            "description": "RAM máxima (GB)",
             "type": "integer",
             "minimum": 1,
-            "maximum": 2048
+            "maximum": 2048,
+            "example": 1
           },
-          "demostracion": {
-            "type": "boolean",
-            "default": true,
-            "description": "false indica carga manual; no certifica compatibilidad real."
+          "formatoPlaca": {
+            "description": "Formato de motherboard",
+            "type": "string",
+            "enum": [
+              "ATX",
+              "MICRO-ATX",
+              "MINI-ITX",
+              "E-ATX"
+            ]
+          },
+          "eps8": {
+            "description": "Conectores EPS de 8 pines requeridos",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "example": 0
+          },
+          "salidaVideo": {
+            "description": "Tiene salida de video para gráficos integrados. Omitir si no se conoce; false confirma ausencia.",
+            "type": "boolean"
+          },
+          "puertosSata": {
+            "description": "Puertos SATA disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20,
+            "example": 0
+          },
+          "ranurasNvme": {
+            "description": "Ranuras M.2 NVMe disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "example": 0
+          },
+          "formatosM2": {
+            "description": "Tamaños M.2 NVMe admitidos",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "2230",
+                "2242",
+                "2260",
+                "2280",
+                "22110"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
           }
         },
         "required": [
@@ -1704,8 +3519,7 @@
           "socket",
           "tipoMemoria",
           "formatoMemoria",
-          "ranurasMemoria",
-          "memoriaMaxGb"
+          "ranurasMemoria"
         ],
         "additionalProperties": false
       },
@@ -1718,7 +3532,12 @@
               "memoria"
             ]
           },
+          "demostracion": {
+            "type": "boolean",
+            "default": true
+          },
           "tipoMemoria": {
+            "description": "Generación de RAM",
             "type": "string",
             "enum": [
               "DDR4",
@@ -1726,6 +3545,7 @@
             ]
           },
           "formatoMemoria": {
+            "description": "Formato",
             "type": "string",
             "enum": [
               "DIMM",
@@ -1733,20 +3553,25 @@
             ]
           },
           "capacidadGb": {
+            "description": "Capacidad del kit (GB)",
             "type": "integer",
             "minimum": 1,
             "maximum": 2048,
-            "description": "Capacidad total del kit, divisible por modulos."
+            "example": 1
           },
           "modulos": {
+            "description": "Módulos del kit",
             "type": "integer",
             "minimum": 1,
-            "maximum": 8
+            "maximum": 8,
+            "example": 1
           },
-          "demostracion": {
-            "type": "boolean",
-            "default": true,
-            "description": "false indica carga manual; no certifica compatibilidad real."
+          "alturaMm": {
+            "description": "Altura de la RAM (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 1
           }
         },
         "required": [
@@ -1770,6 +3595,21 @@
             "$ref": "#/components/schemas/FichaMemoria"
           },
           {
+            "$ref": "#/components/schemas/FichaGrafica"
+          },
+          {
+            "$ref": "#/components/schemas/FichaGabinete"
+          },
+          {
+            "$ref": "#/components/schemas/FichaFuente"
+          },
+          {
+            "$ref": "#/components/schemas/FichaRefrigeracion"
+          },
+          {
+            "$ref": "#/components/schemas/FichaAlmacenamiento"
+          },
+          {
             "type": "object",
             "nullable": true,
             "enum": [
@@ -1783,7 +3623,7 @@
         "properties": {
           "nombre": {
             "type": "string",
-            "maxLength": 120,
+            "maxLength": 300,
             "minLength": 1,
             "example": "Teclado mecánico"
           },
@@ -1879,7 +3719,7 @@
         "properties": {
           "nombre": {
             "type": "string",
-            "maxLength": 120,
+            "maxLength": 300,
             "minLength": 1,
             "example": "Teclado mecánico"
           },
@@ -1965,7 +3805,7 @@
           },
           "nombre": {
             "type": "string",
-            "maxLength": 120,
+            "maxLength": 300,
             "minLength": 1,
             "example": "Teclado mecánico"
           },
@@ -2040,7 +3880,8 @@
           "stock": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 2147483647
+            "maximum": 2147483647,
+            "description": "Stock físico. Solo cambia mediante movimientos; reservar un pedido no lo descuenta."
           },
           "creadoEn": {
             "type": "string",
@@ -2049,6 +3890,19 @@
           "actualizadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "origen": {
+            "$ref": "#/components/schemas/OrigenProducto"
+          },
+          "stockDisponible": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "PostgreSQL: stock físico menos reservas activas no vencidas. En JSON usar stock; no hay pedidos."
+          },
+          "stockReservado": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "PostgreSQL: unidades comprometidas por reservas activas no vencidas."
           }
         },
         "required": [
@@ -2175,7 +4029,7 @@
           },
           "nombre": {
             "type": "string",
-            "maxLength": 120
+            "maxLength": 300
           },
           "sku": {
             "type": "string",
@@ -2219,6 +4073,9 @@
           },
           "especificaciones": {
             "$ref": "#/components/schemas/Ficha"
+          },
+          "origen": {
+            "$ref": "#/components/schemas/OrigenProducto"
           }
         },
         "required": [
@@ -2237,7 +4094,8 @@
           "alcance": {
             "type": "string",
             "enum": [
-              "procesador_motherboard_memoria"
+              "procesador_motherboard_memoria",
+              "pc_por_componentes"
             ]
           },
           "moneda": {
@@ -2259,6 +4117,36 @@
             }
           },
           "memorias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "graficas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "gabinetes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "fuentes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "refrigeraciones": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Opcion"
+            }
+          },
+          "almacenamientos": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Opcion"
@@ -2297,6 +4185,79 @@
             "maximum": 8,
             "default": 1,
             "description": "Cantidad de unidades o kits del producto RAM, no módulos individuales."
+          },
+          "graficaId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          },
+          "gabineteId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          },
+          "fuenteId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          },
+          "refrigeracionId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          },
+          "almacenamientoId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          },
+          "modo": {
+            "type": "string",
+            "enum": [
+              "basico",
+              "completo"
+            ],
+            "description": "Sin extras se conserva modo basico. Con extras el predeterminado es completo. El frontend envía completo."
+          },
+          "cantidadAlmacenamiento": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 1
+          },
+          "refrigeracion": {
+            "type": "string",
+            "enum": [
+              "incluida",
+              "separada",
+              "pendiente"
+            ],
+            "description": "Incluida no agrega precio ni stock aparte. Separada exige refrigeracionId. No combinar incluida/pendiente con refrigeracionId."
+          },
+          "ubicacionRadiador": {
+            "type": "string",
+            "enum": [
+              "superior",
+              "frontal"
+            ]
+          },
+          "presupuesto": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 9007199254740991
+          },
+          "plataformaMemoria": {
+            "type": "string",
+            "enum": [
+              "DDR4",
+              "DDR5"
+            ],
+            "description": "Plataforma elegida; opcional para clientes anteriores. El servidor contrasta motherboard y RAM con esta generación. Se conserva en PCs guardadas."
           }
         },
         "required": [
@@ -2305,22 +4266,13 @@
           "memoriaId"
         ],
         "additionalProperties": false,
-        "description": "Los tres IDs deben ser diferentes. El servidor obtiene precios, stock y fichas del catálogo actual."
+        "description": "IDs positivos distintos; precios y stock siempre se leen del catálogo. Los extras pueden quedar pendientes. Cantidades son unidades o kits del mismo producto."
       },
       "ProblemaCompatibilidad": {
         "type": "object",
         "properties": {
           "codigo": {
-            "type": "string",
-            "enum": [
-              "FICHA_FALTANTE",
-              "TIPO_INCORRECTO",
-              "SOCKET_INCOMPATIBLE",
-              "MEMORIA_INCOMPATIBLE",
-              "FORMATO_INCOMPATIBLE",
-              "RANURAS_INSUFICIENTES",
-              "CAPACIDAD_EXCEDIDA"
-            ]
+            "type": "string"
           },
           "campo": {
             "type": "string"
@@ -2331,7 +4283,6 @@
         },
         "required": [
           "codigo",
-          "campo",
           "message"
         ]
       },
@@ -2339,12 +4290,7 @@
         "type": "object",
         "properties": {
           "codigo": {
-            "type": "string",
-            "enum": [
-              "STOCK_INSUFICIENTE",
-              "DATOS_DEMOSTRACION",
-              "ALCANCE_BASICO"
-            ]
+            "type": "string"
           },
           "campo": {
             "type": "string"
@@ -2364,11 +4310,14 @@
           "alcance": {
             "type": "string",
             "enum": [
-              "procesador_motherboard_memoria"
+              "procesador_motherboard_memoria",
+              "pc_por_componentes"
             ]
           },
           "compatible": {
-            "type": "boolean"
+            "type": "boolean",
+            "nullable": true,
+            "description": "true: reglas verificadas; false: incompatibilidad; null: sin conflictos conocidos pero con pendientes."
           },
           "disponible": {
             "type": "boolean"
@@ -2398,7 +4347,13 @@
                   "enum": [
                     "procesador",
                     "motherboard",
-                    "memoria"
+                    "memoria",
+                    "grafica",
+                    "gabinete",
+                    "fuente",
+                    "refrigeracion",
+                    "almacenamiento",
+                    "coolerIncluido"
                   ]
                 },
                 "productoId": {
@@ -2458,6 +4413,9 @@
                 },
                 "especificaciones": {
                   "$ref": "#/components/schemas/Ficha"
+                },
+                "incluido": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -2489,6 +4447,97 @@
           "consultadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "compatible",
+              "incompatible",
+              "incompleta"
+            ]
+          },
+          "completo": {
+            "type": "boolean"
+          },
+          "seleccion": {
+            "$ref": "#/components/schemas/Seleccion"
+          },
+          "pendientes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "codigo": {
+                  "type": "string"
+                },
+                "campo": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "codigo",
+                "message"
+              ]
+            }
+          },
+          "presupuesto": {
+            "type": "object",
+            "properties": {
+              "limite": {
+                "$ref": "#/components/schemas/Importe"
+              },
+              "superado": {
+                "type": "boolean"
+              },
+              "sobrante": {
+                "$ref": "#/components/schemas/Importe"
+              },
+              "excedente": {
+                "$ref": "#/components/schemas/Importe"
+              }
+            },
+            "required": [
+              "limite",
+              "superado",
+              "sobrante",
+              "excedente"
+            ],
+            "nullable": true
+          },
+          "potenciaOrientativaW": {
+            "type": "integer",
+            "nullable": true,
+            "description": "CPU + GPU + 50 W fijos para otros componentes, si se conocen ambos consumos. No es una medición."
+          },
+          "fuenteMinimaRecomendadaW": {
+            "type": "integer",
+            "nullable": true
+          },
+          "refrigeracion": {
+            "type": "object",
+            "properties": {
+              "origen": {
+                "type": "string",
+                "enum": [
+                  "incluido",
+                  "separado"
+                ]
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "precio": {
+                "$ref": "#/components/schemas/Importe"
+              }
+            },
+            "required": [
+              "origen",
+              "nombre"
+            ],
+            "nullable": true
           }
         },
         "required": [
@@ -2502,6 +4551,1287 @@
           "errores",
           "advertencias",
           "consultadoEn"
+        ]
+      },
+      "FichaGrafica": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "grafica"
+            ]
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true
+          },
+          "largoMm": {
+            "description": "Largo de la gráfica (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 1
+          },
+          "slots": {
+            "description": "Ranuras de expansión que ocupa",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 1
+          },
+          "consumoW": {
+            "description": "Consumo orientativo (W)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "example": 1
+          },
+          "fuenteMinW": {
+            "description": "Fuente de sistema recomendada (W)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "example": 1
+          },
+          "pcie6": {
+            "description": "Conectores PCIe 6 pines requeridos",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "example": 0
+          },
+          "pcie8": {
+            "description": "Conectores PCIe 8 pines requeridos",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "example": 0
+          },
+          "gpu16": {
+            "description": "Conectores GPU 16 pines requeridos",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "example": 0
+          }
+        },
+        "required": [
+          "tipo",
+          "largoMm",
+          "slots",
+          "fuenteMinW",
+          "pcie6",
+          "pcie8",
+          "gpu16"
+        ],
+        "additionalProperties": false
+      },
+      "FichaGabinete": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "gabinete"
+            ]
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true
+          },
+          "formatosPlaca": {
+            "description": "Motherboards admitidas",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ATX",
+                "MICRO-ATX",
+                "MINI-ITX",
+                "E-ATX"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "gpuMaxMm": {
+            "description": "Largo máximo de gráfica (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 1
+          },
+          "slots": {
+            "description": "Ranuras de expansión",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12,
+            "example": 1
+          },
+          "coolerMaxMm": {
+            "description": "Altura máxima de cooler (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "example": 1
+          },
+          "formatosFuente": {
+            "description": "Formatos de fuente admitidos",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ATX",
+                "SFX",
+                "SFX-L"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "fuenteMaxMm": {
+            "description": "Largo máximo de fuente (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 1
+          },
+          "bahias25": {
+            "description": "Bahías de 2,5 pulgadas",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "example": 0
+          },
+          "bahias35": {
+            "description": "Bahías de 3,5 pulgadas",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "example": 0
+          },
+          "radiadorSuperiorMm": {
+            "description": "Radiador máximo superior (mm)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 480,
+            "example": 0
+          },
+          "radiadoresSuperiores": {
+            "description": "Tamaños de radiador admitidos arriba",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "120",
+                "140",
+                "240",
+                "280",
+                "360",
+                "420"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "grosorSuperiorMm": {
+            "description": "Grosor máximo superior, radiador + ventiladores (mm)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200,
+            "example": 0
+          },
+          "radiadorFrontalMm": {
+            "description": "Radiador máximo frontal (mm)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 480,
+            "example": 0
+          },
+          "radiadoresFrontales": {
+            "description": "Tamaños de radiador admitidos al frente",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "120",
+                "140",
+                "240",
+                "280",
+                "360",
+                "420"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "grosorFrontalMm": {
+            "description": "Grosor máximo frontal, radiador + ventiladores (mm)",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 200,
+            "example": 0
+          },
+          "gpuConRadiadorFrontalMm": {
+            "description": "Largo máximo GPU con radiador frontal (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 1
+          }
+        },
+        "required": [
+          "tipo",
+          "formatosPlaca",
+          "gpuMaxMm",
+          "slots",
+          "coolerMaxMm",
+          "formatosFuente"
+        ],
+        "additionalProperties": false
+      },
+      "FichaFuente": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "fuente"
+            ]
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true
+          },
+          "potenciaW": {
+            "description": "Potencia nominal (W)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "example": 1
+          },
+          "formatoFuente": {
+            "description": "Formato",
+            "type": "string",
+            "enum": [
+              "ATX",
+              "SFX",
+              "SFX-L"
+            ]
+          },
+          "largoMm": {
+            "description": "Largo de la fuente (mm)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "example": 1
+          },
+          "eps8": {
+            "description": "Conectores EPS 8 pines disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "example": 0
+          },
+          "pcie6": {
+            "description": "Conectores PCIe 6 pines disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "example": 0
+          },
+          "pcie8": {
+            "description": "Conectores PCIe 8 pines disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8,
+            "example": 0
+          },
+          "gpu16": {
+            "description": "Conectores GPU 16 pines disponibles",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4,
+            "example": 0
+          }
+        },
+        "required": [
+          "tipo",
+          "potenciaW",
+          "formatoFuente",
+          "eps8",
+          "pcie6",
+          "pcie8",
+          "gpu16"
+        ],
+        "additionalProperties": false
+      },
+      "FichaRefrigeracion": {
+        "description": "AIRE exige alturaMm y no acepta radiadorMm/grosorMm. LIQUIDA exige radiadorMm y no acepta alturaMm/ramMaxMm. El grosor puede quedar pendiente si no está publicado; el armador no certifica el espacio sin ese dato.",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "refrigeracion"
+                ]
+              },
+              "demostracion": {
+                "type": "boolean",
+                "default": true
+              },
+              "tecnologia": {
+                "type": "string",
+                "enum": [
+                  "AIRE"
+                ]
+              },
+              "sockets": {
+                "description": "Sockets admitidos",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{1,19}$"
+                },
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true
+              },
+              "alturaMm": {
+                "description": "Altura del cooler de aire (mm)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "example": 1
+              },
+              "ramMaxMm": {
+                "description": "Altura máxima de RAM bajo el cooler (mm)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 300,
+                "example": 1
+              }
+            },
+            "required": [
+              "tipo",
+              "tecnologia",
+              "sockets",
+              "alturaMm"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tipo": {
+                "type": "string",
+                "enum": [
+                  "refrigeracion"
+                ]
+              },
+              "demostracion": {
+                "type": "boolean",
+                "default": true
+              },
+              "tecnologia": {
+                "type": "string",
+                "enum": [
+                  "LIQUIDA"
+                ]
+              },
+              "sockets": {
+                "description": "Sockets admitidos",
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{1,19}$"
+                },
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true
+              },
+              "radiadorMm": {
+                "description": "Tamaño de radiador",
+                "type": "string",
+                "enum": [
+                  "120",
+                  "140",
+                  "240",
+                  "280",
+                  "360",
+                  "420"
+                ]
+              },
+              "grosorMm": {
+                "description": "Grosor de radiador + ventiladores (mm)",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "example": 1
+              }
+            },
+            "required": [
+              "tipo",
+              "tecnologia",
+              "sockets",
+              "radiadorMm"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "FichaAlmacenamiento": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "almacenamiento"
+            ]
+          },
+          "demostracion": {
+            "type": "boolean",
+            "default": true
+          },
+          "conexion": {
+            "description": "Conexión",
+            "type": "string",
+            "enum": [
+              "SATA",
+              "NVME"
+            ]
+          },
+          "formato": {
+            "description": "Formato físico",
+            "type": "string",
+            "enum": [
+              "2.5",
+              "3.5",
+              "2230",
+              "2242",
+              "2260",
+              "2280",
+              "22110"
+            ]
+          },
+          "capacidadGb": {
+            "description": "Capacidad (GB)",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "example": 1
+          }
+        },
+        "required": [
+          "tipo",
+          "conexion",
+          "formato",
+          "capacidadGb"
+        ],
+        "additionalProperties": false,
+        "description": "Esta versión admite SATA de 2.5/3.5 pulgadas o NVMe M.2 en tamaños declarados. No modela M.2 SATA."
+      },
+      "ArmadoEntrada": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "seleccion": {
+            "$ref": "#/components/schemas/Seleccion"
+          }
+        },
+        "required": [
+          "nombre",
+          "seleccion"
+        ],
+        "additionalProperties": false
+      },
+      "Armado": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "example": 1
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "seleccion": {
+            "$ref": "#/components/schemas/Seleccion"
+          },
+          "cotizacion": {
+            "$ref": "#/components/schemas/Cotizacion"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "nombre",
+          "seleccion",
+          "cotizacion",
+          "creadoEn",
+          "actualizadoEn"
+        ]
+      },
+      "ArmadoActual": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Armado"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "actual": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Cotizacion"
+                  },
+                  {
+                    "type": "object",
+                    "nullable": true,
+                    "enum": [
+                      null
+                    ]
+                  }
+                ]
+              },
+              "cambioPrecio": {
+                "type": "boolean"
+              },
+              "aviso": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "description": "Si un producto dejó de estar disponible o su ficha no se puede cotizar, actual es null y aviso explica el motivo. Se conserva la cotización original."
+      },
+      "OrigenProducto": {
+        "type": "object",
+        "nullable": true,
+        "readOnly": true,
+        "description": "Captura de la fuente externa. El stock de la tienda es independiente del inventario propio.",
+        "properties": {
+          "tienda": {
+            "type": "string",
+            "enum": [
+              "compragamer"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "consultadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "moneda": {
+            "type": "string",
+            "enum": [
+              "ARS"
+            ]
+          },
+          "tipoPrecio": {
+            "type": "string"
+          },
+          "precioLista": {
+            "type": "number"
+          },
+          "codigos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disponible": {
+            "type": "boolean"
+          },
+          "outlet": {
+            "type": "boolean"
+          },
+          "imagenes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        }
+      },
+      "ItemCarritoEntrada": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productoId",
+          "cantidad"
+        ],
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "CotizarCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "$ref": "#/components/schemas/ItemCarritoEntrada"
+            },
+            "description": "Se consolidan IDs repetidos: máximo 30 distintos y 10 unidades de cada uno."
+          }
+        }
+      },
+      "ImportarCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "version"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 60,
+            "items": {
+              "$ref": "#/components/schemas/ItemCarritoEntrada"
+            },
+            "description": "Se consolidan IDs repetidos: máximo 30 distintos y 10 unidades de cada uno."
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión de GET /api/carrito. Cada modificación la incrementa; un valor obsoleto produce 409."
+          }
+        }
+      },
+      "VersionCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión de GET /api/carrito. Cada modificación la incrementa; un valor obsoleto produce 409."
+          }
+        }
+      },
+      "AgregarCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productoId",
+          "cantidad",
+          "version"
+        ],
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión de GET /api/carrito. Cada modificación la incrementa; un valor obsoleto produce 409."
+          }
+        }
+      },
+      "CantidadCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cantidad",
+          "version"
+        ],
+        "properties": {
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión de GET /api/carrito. Cada modificación la incrementa; un valor obsoleto produce 409."
+          }
+        }
+      },
+      "LineaCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "productoId",
+          "cantidad",
+          "producto",
+          "precioUnitario",
+          "subtotal",
+          "stock",
+          "disponible",
+          "motivo"
+        ],
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "producto": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "nombre": {
+                "type": "string"
+              },
+              "sku": {
+                "type": "string"
+              },
+              "imagen": {
+                "type": "string"
+              },
+              "origen": {
+                "type": "object",
+                "nullable": true
+              }
+            }
+          },
+          "precioUnitario": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d+\\.\\d{2}$"
+          },
+          "subtotal": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^\\d+\\.\\d{2}$"
+          },
+          "stock": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true,
+            "description": "Unidades disponibles descontando reservas activas no vencidas."
+          },
+          "disponible": {
+            "type": "boolean"
+          },
+          "motivo": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Carrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "actualizadoEn",
+          "items",
+          "moneda",
+          "total",
+          "totalParcial",
+          "unidades",
+          "cantidadProductos",
+          "disponible",
+          "comprasHabilitadas",
+          "entorno",
+          "consultadoEn",
+          "revision"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión de GET /api/carrito. Cada modificación la incrementa; un valor obsoleto produce 409.",
+            "nullable": true
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/LineaCarrito"
+            }
+          },
+          "moneda": {
+            "type": "string",
+            "enum": [
+              "ARS"
+            ]
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d{2}$"
+          },
+          "totalParcial": {
+            "type": "boolean",
+            "description": "El total suma solo líneas cotizables."
+          },
+          "unidades": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 300
+          },
+          "cantidadProductos": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "disponible": {
+            "type": "boolean"
+          },
+          "comprasHabilitadas": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "entorno": {
+            "type": "string",
+            "enum": [
+              "local",
+              "demo"
+            ]
+          },
+          "consultadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Revisión emitida por el servidor para acreditar los precios vistos. Copiarla con version al confirmar un pedido demo."
+          }
+        }
+      },
+      "RespuestaCarrito": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "data"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/Carrito"
+          }
+        }
+      },
+      "EntornoPublico": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "modo",
+          "comprasHabilitadas",
+          "carritoPersistente",
+          "limites",
+          "pedidosHabilitados",
+          "reservaMinutos",
+          "pagosPruebaHabilitados"
+        ],
+        "properties": {
+          "modo": {
+            "type": "string",
+            "enum": [
+              "local",
+              "demo"
+            ]
+          },
+          "comprasHabilitadas": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "carritoPersistente": {
+            "type": "boolean"
+          },
+          "limites": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "productos",
+              "cantidad"
+            ],
+            "properties": {
+              "productos": {
+                "type": "integer",
+                "enum": [
+                  30
+                ]
+              },
+              "cantidad": {
+                "type": "integer",
+                "enum": [
+                  10
+                ]
+              }
+            }
+          },
+          "pedidosHabilitados": {
+            "type": "boolean",
+            "description": "Solo true en la demo aislada. No habilita pagos."
+          },
+          "reservaMinutos": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 15
+          },
+          "pagosPruebaHabilitados": {
+            "type": "boolean",
+            "description": "Indica configuración habilitada, no una aprobación de pago. False por defecto."
+          }
+        }
+      },
+      "PedidoEntrada": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión de GET /api/carrito. Cada modificación la incrementa; un valor obsoleto produce 409."
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Revisión emitida por el servidor para acreditar los precios vistos. Copiarla con version al confirmar un pedido demo."
+          },
+          "claveIdempotencia": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$",
+            "example": "c7173af1-39cf-415c-8919-18201f0df066",
+            "description": "UUID v4 nueva por confirmación. Reutilizar sin cambios al reintentar la misma operación."
+          }
+        },
+        "required": [
+          "version",
+          "revision",
+          "claveIdempotencia"
+        ]
+      },
+      "PedidoItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "productoId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "sku": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "cantidad": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "precioUnitario": {
+            "$ref": "#/components/schemas/Importe"
+          },
+          "subtotal": {
+            "$ref": "#/components/schemas/Importe"
+          }
+        },
+        "required": [
+          "productoId",
+          "sku",
+          "nombre",
+          "cantidad",
+          "precioUnitario",
+          "subtotal"
+        ]
+      },
+      "Pedido": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "pendiente",
+              "confirmado",
+              "cancelado",
+              "vencido",
+              "en_revision"
+            ]
+          },
+          "entorno": {
+            "type": "string",
+            "enum": [
+              "demo"
+            ]
+          },
+          "moneda": {
+            "type": "string",
+            "enum": [
+              "ARS"
+            ]
+          },
+          "total": {
+            "$ref": "#/components/schemas/Importe"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/PedidoItem"
+            }
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "venceEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pagoHabilitado": {
+            "type": "boolean",
+            "description": "Disponible solo con integración de prueba habilitada, pedido pendiente, checkout no bloqueado y sin pago rechazado, cancelado o en procesamiento."
+          },
+          "pago": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "estado": {
+                "type": "string"
+              },
+              "verificado": {
+                "type": "boolean"
+              },
+              "observacion": {
+                "type": "string",
+                "nullable": true
+              },
+              "consultadoEn": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "estado",
+              "verificado",
+              "observacion",
+              "consultadoEn"
+            ]
+          },
+          "checkoutEstado": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "creando",
+              "listo",
+              "desconocido",
+              "bloqueado",
+              null
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "estado",
+          "entorno",
+          "moneda",
+          "total",
+          "items",
+          "creadoEn",
+          "venceEn",
+          "actualizadoEn",
+          "pagoHabilitado",
+          "pago",
+          "checkoutEstado"
+        ]
+      },
+      "RespuestaPedido": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/Pedido"
+          }
+        },
+        "required": [
+          "status",
+          "data"
+        ]
+      },
+      "RespuestaCrearPedido": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/Pedido"
+          },
+          "repetido": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "repetido"
+        ]
+      },
+      "RespuestaPedidos": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Pedido"
+            }
+          },
+          "paginacion": {
+            "$ref": "#/components/schemas/Paginacion"
+          }
+        },
+        "required": [
+          "status",
+          "data",
+          "paginacion"
+        ]
+      },
+      "CheckoutDemo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "success"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "URL HTTPS validada del checkout de Mercado Pago. Usar solo comprador y tarjetas de prueba."
+              },
+              "entorno": {
+                "type": "string",
+                "enum": [
+                  "demo"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "entorno"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "data"
         ]
       }
     },
@@ -2527,7 +5857,7 @@
         }
       },
       "E403": {
-        "description": "La cuenta no tiene rol administrador.",
+        "description": "Permisos insuficientes, Host no permitido o solicitud desde otro origen del navegador.",
         "content": {
           "application/json": {
             "schema": {
@@ -2557,7 +5887,7 @@
         }
       },
       "E413": {
-        "description": "El cuerpo supera 100kb o contiene demasiados parámetros.",
+        "description": "El cuerpo supera el tamaño permitido (API 100kb; gateway 20kb) o el PDF supera sus límites.",
         "content": {
           "application/json": {
             "schema": {
@@ -2567,7 +5897,7 @@
         }
       },
       "E415": {
-        "description": "Codificación no soportada.",
+        "description": "Cuerpo con Content-Type distinto de application/json, contenido comprimido o codificación no soportada.",
         "content": {
           "application/json": {
             "schema": {
@@ -2577,7 +5907,7 @@
         }
       },
       "E429": {
-        "description": "Límite de intentos fallidos. Esperar los segundos de Retry-After.",
+        "description": "Cuota general o límite específico de la operación agotado. Esperar Retry-After.",
         "content": {
           "application/json": {
             "schema": {
@@ -2598,6 +5928,16 @@
       },
       "E500": {
         "description": "Error interno; la respuesta no expone datos privados.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Función no habilitada, configuración de pagos incompleta o proveedor no disponible. Una order de resultado desconocido debe conciliarse; no repetir su creación.",
         "content": {
           "application/json": {
             "schema": {

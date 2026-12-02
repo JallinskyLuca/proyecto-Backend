@@ -1,9 +1,10 @@
 import { obtenerPool } from "../../config/pool.js";
 import { transaccion } from "../../database/transaccion.js";
 import { guardarFicha } from "./especificacionesSql.js";
+import { errorDatos } from "../../utils/errorDatos.js";
+import { reservadoSql } from "./disponibilidadSql.js";
 import {
     normalizarSql,
-    errorDatos,
     resolverCategoria,
     columnasProducto,
     mapearProducto,
@@ -142,6 +143,10 @@ export default {
             const stock =
                 row.stock + (m.tipo === "entrada" ? m.cantidad : -m.cantidad);
             if (stock < 0) throw errorDatos("STOCK_INSUFICIENTE");
+            if (m.tipo === "salida") {
+                const reservado = Number((await client.query(`SELECT ${reservadoSql()} AS reservado FROM productos p WHERE p.id=$1`,[id])).rows[0].reservado);
+                if (stock < reservado) throw errorDatos("STOCK_RESERVADO");
+            }
             if (stock > 2147483647) throw errorDatos("STOCK_EXCESIVO");
             const result = await client.query(
                 "INSERT INTO movimientos_stock(producto_id,usuario_id,tipo,cantidad,motivo,stock_anterior,stock_resultante) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *",

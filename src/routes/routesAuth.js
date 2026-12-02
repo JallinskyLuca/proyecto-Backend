@@ -8,8 +8,9 @@ import {
 } from "../controllers/authController.js";
 import verificarToken from "../middlewares/authMiddleware.js";
 import loginLimiter from "../middlewares/loginLimiter.js";
+import registroLimiter from "../middlewares/registroLimiter.js";
 const router = Router();
-router.post("/register", registrar);
+router.post("/register", registroLimiter, registrar);
 router.post("/login", loginLimiter, login);
 router.get("/me", verificarToken, me);
 router.post("/logout", verificarToken, logout);

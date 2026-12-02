@@ -3,17 +3,20 @@ import {
   escapar,
   precio,
   categoria,
-  ilustracion,
   tarjeta,
   fila,
   estadoVacio,
-  imagenProducto,
+  imagenUrlProducto,
+  notaOrigen,
   imagenesLocales,
   saldoStock,
 } from "./ui.js";
 import { iniciarGestion } from "./gestion.js";
 import { iniciarArmador } from "./armador.js";
+import { iniciarCarrito } from "./carrito.js";
+import { iniciarPedidos } from "./pedidos.js";
 import {
+  iniciarEditorFichas,
   cargarFicha,
   leerFicha,
   cambiarTipoFicha,
@@ -25,6 +28,8 @@ const $ = (selector) => document.querySelector(selector);
 const SESSION_KEY = "geb.hardware.session";
 const query = new URLSearchParams(location.search);
 const abrirArmadorAlCargar = location.hash === "#armador";
+const abrirCarritoAlCargar = location.hash === "#carrito";
+const abrirPedidosAlCargar = location.hash === "#pedidos";
 const state = {
   buscar: query.get("buscar") ?? "",
   categoria: query.get("categoria") ?? "",
@@ -162,6 +167,7 @@ function showError(form, error, alertSelector) {
 }
 
 function renderSession() {
+  document.dispatchEvent(new Event("geb:sesion"));
   const admin = state.user?.rol === "admin";
   $("#account-label").textContent = state.user ? "Mi cuenta" : "Ingresar";
   $("#nav-admin").hidden = !admin;
@@ -245,13 +251,17 @@ function logout(message = "Cerraste tu sesión.") {
 }
 
 function switchView(admin) {
+  $("#pedidos").hidden = true;
+  $("#nav-orders").classList.remove("is-active");
   if (admin && state.user?.rol !== "admin") return;
   state.admin = admin;
+  $("#carrito").hidden = true;
+  $("#cart-open").classList.remove("is-active");
   $("#armador").hidden = true;
   $("#productos").hidden = false;
   $("#search-form").hidden = false;
   $("#nav-builder").classList.remove("is-active");
-  if (location.hash === "#armador")
+  if (["#armador", "#carrito", "#pedidos"].includes(location.hash))
     history.replaceState(null, "", location.pathname + location.search);
   document.body.classList.toggle("admin-view", admin);
   $("#hero").hidden = admin;
@@ -268,7 +278,11 @@ function switchView(admin) {
 }
 
 function mostrarArmador() {
+  $("#pedidos").hidden = true;
+  $("#nav-orders").classList.remove("is-active");
   state.admin = false;
+  $("#carrito").hidden = true;
+  $("#cart-open").classList.remove("is-active");
   document.body.classList.remove("admin-view");
   $("#hero").hidden = true;
   $("#productos").hidden = true;
@@ -285,6 +299,49 @@ function mostrarArmador() {
   armador.abrir();
   $("#builder-title").focus();
   $("#armador").scrollIntoView({ block: "start", behavior: "auto" });
+}
+function mostrarCarrito() {
+  $("#pedidos").hidden = true;
+  $("#nav-orders").classList.remove("is-active");
+  for (const dialog of document.querySelectorAll("dialog[open]"))
+    dialog.close();
+  state.admin = false;
+  document.body.classList.remove("admin-view");
+  for (const id of ["hero", "productos", "armador", "search-form"])
+    $("#" + id).hidden = true;
+  $("#carrito").hidden = false;
+  for (const id of ["nav-catalog", "nav-admin", "nav-builder"])
+    $("#" + id).classList.remove("is-active");
+  $("#cart-open").classList.add("is-active");
+  history.replaceState(
+    null,
+    "",
+    location.pathname + location.search + "#carrito",
+  );
+  carrito.abrir();
+  $("#cart-title").focus();
+  $("#carrito").scrollIntoView({ block: "start", behavior: "auto" });
+}
+
+function mostrarPedidos() {
+  for (const dialog of document.querySelectorAll("dialog[open]"))
+    dialog.close();
+  state.admin = false;
+  document.body.classList.remove("admin-view");
+  for (const id of ["hero", "productos", "armador", "carrito", "search-form"])
+    $("#" + id).hidden = true;
+  $("#pedidos").hidden = false;
+  for (const id of ["nav-catalog", "nav-admin", "nav-builder", "cart-open"])
+    $("#" + id).classList.remove("is-active");
+  $("#nav-orders").classList.add("is-active");
+  history.replaceState(
+    null,
+    "",
+    location.pathname + location.search + "#pedidos",
+  );
+  pedidos.abrir();
+  $("#orders-title").focus();
+  $("#pedidos").scrollIntoView({ block: "start", behavior: "auto" });
 }
 
 function syncControls() {
@@ -310,9 +367,9 @@ function syncUrl() {
 function hasFilters() {
   return Boolean(
     state.buscar ||
-      state.categoria ||
-      state.precioMin !== "" ||
-      state.precioMax !== "",
+    state.categoria ||
+    state.precioMin !== "" ||
+    state.precioMax !== "",
   );
 }
 function renderChips() {
@@ -489,7 +546,12 @@ async function showDetail(id) {
       token: state.admin ? state.token : undefined,
     });
     $("#detail-content").innerHTML =
-      `<div class="detail-layout"><div><div class="detail-image"><img src="./assets/${imagenProducto(data)}.svg" width="600" height="440" alt="Ilustración de referencia de ${escapar(data.nombre)}"></div><p class="illustration-note">Imagen ilustrativa.</p></div><div class="detail-info"><p class="product-category">${escapar(data.categoria)}</p><h2 id="detail-title">${escapar(data.nombre)}</h2><p class="product-price">${escapar(precio(data.precio))}</p><p class="stock-label ${data.stock > 0 ? "available" : ""}">${data.stock > 0 ? "Disponible · " + saldoStock(data.stock) : "Sin stock registrado"}</p><p class="detail-description">${escapar(data.descripcion || "Todavía no se agregó una descripción.")}</p><dl class="product-specs"><div><dt>Marca</dt><dd>${escapar(data.marca)}</dd></div><div><dt>SKU</dt><dd>${escapar(data.sku)}</dd></div><div><dt>Código</dt><dd>#${Number(data.id)}</dd></div>${!data.activo ? "<div><dt>Estado</dt><dd>Inactivo</dd></div>" : ""}</dl><button type="button" class="button secondary full-width" data-close="detail-dialog">Volver al catálogo</button></div></div>`;
+      `<div class="detail-layout"><div><div class="detail-image"><img src="${escapar(imagenUrlProducto(data))}" width="600" height="440" alt="${escapar(data.nombre)}"></div>${data.origen ? notaOrigen(data) : '<p class="illustration-note">Imagen ilustrativa.</p>'}</div><div class="detail-info"><p class="product-category">${escapar(data.categoria)}</p><h2 id="detail-title">${escapar(data.nombre)}</h2><p class="product-price">${escapar(precio(data.precio))}</p><p class="stock-label ${(data.stockDisponible ?? data.stock) > 0 ? "available" : ""}">${(data.stockDisponible ?? data.stock) > 0 ? "Disponible · " + saldoStock(data.stockDisponible ?? data.stock) : "Sin stock registrado"}</p><p class="detail-description">${escapar(data.descripcion || "Todavía no se agregó una descripción.")}</p><dl class="product-specs"><div><dt>Marca</dt><dd>${escapar(data.marca)}</dd></div><div><dt>SKU</dt><dd>${escapar(data.sku)}</dd></div><div><dt>Código</dt><dd>#${Number(data.id)}</dd></div>${!data.activo ? "<div><dt>Estado</dt><dd>Inactivo</dd></div>" : ""}</dl><button type="button" class="button secondary full-width" data-close="detail-dialog">Volver al catálogo</button></div></div>`;
+    if (data.activo)
+      $("#detail-content .detail-info > button").insertAdjacentHTML(
+        "beforebegin",
+        `<button type="button" class="button primary full-width" data-cart-add="${Number(data.id)}">Agregar al carrito</button>`,
+      );
     $("#detail-content .detail-info > button").insertAdjacentHTML(
       "beforebegin",
       detalleFicha(data.especificaciones),
@@ -829,6 +891,7 @@ document.addEventListener("click", (event) => {
   else if (action === "catalog") switchView(false);
   else if (action === "admin") switchView(true);
   else if (action === "armador") mostrarArmador();
+  else if (action === "cart") mostrarCarrito();
   else if (action === "retry") Promise.all([loadCategories(), loadCatalog()]);
   else if (action === "clear") clearFilters();
   else if (action === "remove-filter") {
@@ -841,7 +904,36 @@ document.addEventListener("click", (event) => {
   }
 });
 
-const armador = iniciarArmador();
+iniciarEditorFichas();
+const pedidos = iniciarPedidos({
+  getSesion: () => ({ token: state.token, user: state.user }),
+  toast,
+  logout,
+  abrirVista: mostrarPedidos,
+  actualizarCarrito: () => carrito.abrir(),
+  abrirAuth: () => {
+    setAuthMode("login");
+    openDialog("auth-dialog");
+  },
+});
+document.addEventListener("click", (event) => {
+  if (event.target.closest('[data-action="orders"]')) mostrarPedidos();
+});
+const carrito = iniciarCarrito({
+  getSesion: () => ({ token: state.token, user: state.user }),
+  toast,
+  abrirVista: mostrarCarrito,
+  logout,
+  revisarPedido: (cart) => pedidos.revisar(cart),
+  abrirAuth: () => {
+    setAuthMode("login");
+    openDialog("auth-dialog");
+  },
+});
+const armador = iniciarArmador({
+  getSesion: () => ({ token: state.token, user: state.user }),
+  agregarAlCarrito: (data) => carrito.agregarComponentes(data),
+});
 $("#spec-type").addEventListener("change", () =>
   cambiarTipoFicha($("#edit-form")),
 );
@@ -867,3 +959,5 @@ iniciarGestion({
 });
 await Promise.all([restoreSession(), loadCategories(), loadCatalog()]);
 if (abrirArmadorAlCargar) mostrarArmador();
+if (abrirCarritoAlCargar) mostrarCarrito();
+if (abrirPedidosAlCargar) mostrarPedidos();

@@ -1,0 +1,1319 @@
+{
+  "info": {
+    "name": "GEB Hardware - API manual",
+    "description": "Solicitudes de ejemplo para usar individualmente en Postman. No contiene tests, scripts ni runners. Primero completar el entorno y copiar manualmente los IDs y el token obtenidos de la API. Seguridad: usar base_url local (localhost o 127.0.0.1). Cuerpos JSON con Content-Type: application/json, sin compresión. Origin de otro sitio devuelve 403; formato no admitido 415. Cuota global 300/min/IP además de límites específicos. Las respuestas API son no-store. Recorrido manual de seguridad: docs/seguridad-owasp.md. No exportar tokens ni credenciales.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Estado",
+      "item": [
+        {
+          "name": "Comprobar que la API responde",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/",
+            "description": "Comprobar que la API responde\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Registrar una cuenta con rol usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/auth/register",
+            "description": "No acepta rol ni devuelve token. Iniciar sesión por separado.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Iniciar una sesión de una hora",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/auth/login",
+            "description": "Límite por IP compartido con cambio de contraseña: cinco intentos fallidos cada quince minutos por defecto. Los éxitos se descuentan. Copiar token en Authorize sin el prefijo Bearer.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar cuenta y rol actuales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/auth/me",
+            "description": "Consultar cuenta y rol actuales\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Revocar la sesión actual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/auth/logout",
+            "description": "Revocar la sesión actual\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar contraseña y revocar todas las sesiones",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/auth/password",
+            "description": "Cambiar contraseña y revocar todas las sesiones\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordActual\": \"{{password}}\",\n  \"passwordNueva\": \"{{password_nueva}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "Buscar, filtrar y paginar el catálogo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/productos?pagina=1&limite=12",
+            "description": "Público para productos activos. incluirInactivos=true exige administrador (401 sin token, 403 con rol usuario). Se rechazan parámetros desconocidos o repetidos. Búsqueda literal normalizada: todas las palabras deben coincidir en nombre, categoría, marca o SKU.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear producto · administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/productos",
+            "description": "Stock inicial cero. No acepta stock ni id; el inventario se modifica con movimientos.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Multímetro digital\",\n  \"categoria\": \"Electrónica\",\n  \"precio\": 32000,\n  \"marca\": \"GEB\",\n  \"imagen\": \"multimetro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar un producto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}",
+            "description": "Un producto inactivo devuelve 404, excepto cuando la solicitud incluye un token administrador.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar campos principales · administrador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}",
+            "description": "Exige nombre, precio y categoria o categoriaId. Los metadatos opcionales omitidos se conservan. No modifica stock.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Multímetro digital\",\n  \"categoria\": \"Electrónica\",\n  \"precio\": 35000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar parcialmente o reactivar · administrador",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}",
+            "description": "Enviar al menos un campo permitido. especificaciones:null quita la ficha; omitirla la conserva.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"precio\": 36000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Desactivar conservando el historial · administrador",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}",
+            "description": "Baja lógica reversible con PATCH activo:true. Conserva SKU y stock.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Categorías",
+      "item": [
+        {
+          "name": "Consultar categorías (alias del catálogo)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/productos/categorias",
+            "description": "Consultar categorías (alias del catálogo)\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Listar categorías con cantidad de productos activos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/categorias",
+            "description": "Listar categorías con cantidad de productos activos\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear categoría · administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/categorias",
+            "description": "Crear categoría · administrador\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Herramientas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Renombrar categoría · administrador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/categorias/{{categoria_id}}",
+            "description": "Mantiene el ID y las relaciones con productos. No hay borrado de categorías en esta versión.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Herramientas de electrónica\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "item": [
+        {
+          "name": "Consultar historial de stock · administrador",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}/movimientos",
+            "description": "Orden de ID descendente. Solo pagina y limite; no permite modificar ni borrar el historial.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar entrada o salida · administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}/movimientos",
+            "description": "Bloquea la fila, registra auditoría y actualiza stock en una transacción SQL. Rechaza salidas sin unidades, desbordamientos y productos inactivos.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"entrada\",\n  \"cantidad\": 5,\n  \"motivo\": \"Carga inicial de mercadería\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Armador",
+      "item": [
+        {
+          "name": "Listar componentes activos con ficha técnica",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/configuraciones/opciones",
+            "description": "No acepta parámetros de consulta. Precios en cadenas decimales ARS. No reserva stock.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas."
+          },
+          "response": []
+        },
+        {
+          "name": "Validar compatibilidad y cotizar en el backend",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/configuraciones/validar",
+            "description": "Lee los tres productos en una misma vista SQL. Comprueba tipo, socket, DDR, formato, ranuras y capacidad. Una combinación incompatible devuelve 200 con compatible:false y errores. disponible es independiente. No acepta precios del cliente, no reserva stock ni guarda configuraciones. No verifica BIOS, soporte específico de CPU, QVL, fuente, gabinete ni refrigeración. Elegir IDs reales de /opciones; el ejemplo es ilustrativo.\n\nUso manual: completar variables del entorno; copiar el token de login en token. No contiene scripts ni aserciones automáticas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"procesadorId\": {{procesador_id}},\n  \"motherboardId\": {{motherboard_id}},\n  \"memoriaId\": {{memoria_id}},\n  \"cantidadMemorias\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Mis PCs",
+      "item": [
+        {
+          "name": "Listar mis PCs",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/configuraciones/mias",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solicitud manual. Usa solo configuraciones de la cuenta del token. Copiá configuracion_id de la respuesta de guardar."
+          },
+          "response": []
+        },
+        {
+          "name": "Guardar mi PC",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/configuraciones/mias",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solicitud manual. Usa solo configuraciones de la cuenta del token. Copiá configuracion_id de la respuesta de guardar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Mi PC de prueba\",\n  \"seleccion\": {\n    \"procesadorId\": {{procesador_id}},\n    \"motherboardId\": {{motherboard_id}},\n    \"memoriaId\": {{memoria_id}},\n    \"cantidadMemorias\": 1,\n    \"modo\": \"basico\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar mi PC y precios actuales",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/configuraciones/mias/{{configuracion_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solicitud manual. Usa solo configuraciones de la cuenta del token. Copiá configuracion_id de la respuesta de guardar."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar mi PC",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/api/configuraciones/mias/{{configuracion_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solicitud manual. Usa solo configuraciones de la cuenta del token. Copiá configuracion_id de la respuesta de guardar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Mi PC de prueba\",\n  \"seleccion\": {\n    \"procesadorId\": {{procesador_id}},\n    \"motherboardId\": {{motherboard_id}},\n    \"memoriaId\": {{memoria_id}},\n    \"cantidadMemorias\": 1,\n    \"modo\": \"basico\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar mi PC",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/api/configuraciones/mias/{{configuracion_id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Solicitud manual. Usa solo configuraciones de la cuenta del token. Copiá configuracion_id de la respuesta de guardar."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Carrito",
+      "item": [
+        {
+          "name": "Consultar entorno",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/entorno",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros."
+          },
+          "response": []
+        },
+        {
+          "name": "Cotizar visitante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/carrito/cotizar",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": {{producto_id}},\n      \"cantidad\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar mi carrito",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/carrito",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros."
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/carrito/items",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productoId\": {{producto_id}},\n  \"cantidad\": 1,\n  \"version\": {{carrito_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar cantidad",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/carrito/items/{{producto_id}}",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cantidad\": 2,\n  \"version\": {{carrito_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/carrito/items/{{producto_id}}",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{carrito_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Vaciar carrito",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/carrito",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{carrito_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Importar selección",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/carrito/importar",
+            "description": "Uso manual. Copiar la versión de GET carrito a carrito_version antes de cada cambio. Un 409 requiere actualizarla. No reserva stock ni realiza cobros.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"productoId\": {{producto_id}},\n      \"cantidad\": 2\n    }\n  ],\n  \"version\": {{carrito_version}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pedidos demo",
+      "item": [
+        {
+          "name": "Confirmar pedido demo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/pedidos",
+            "description": "Solo demo (base_url http://localhost:3012). Copiar version y revision del carrito a carrito_version y carrito_revision. Generar un UUID v4 para pedido_clave; conservar los tres valores al reintentar la misma confirmación. Copiar data.id a pedido_id. No se efectúan pagos. Sin scripts de tests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": {{carrito_version}},\n  \"revision\": \"{{carrito_revision}}\",\n  \"claveIdempotencia\": \"{{pedido_clave}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar mis pedidos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/pedidos?pagina=1&limite=5",
+            "description": "Solo demo (base_url http://localhost:3012). Copiar version y revision del carrito a carrito_version y carrito_revision. Generar un UUID v4 para pedido_clave; conservar los tres valores al reintentar la misma confirmación. Copiar data.id a pedido_id. No se efectúan pagos. Sin scripts de tests."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar mi pedido",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/pedidos/{{pedido_id}}",
+            "description": "Solo demo (base_url http://localhost:3012). Copiar version y revision del carrito a carrito_version y carrito_revision. Generar un UUID v4 para pedido_clave; conservar los tres valores al reintentar la misma confirmación. Copiar data.id a pedido_id. No se efectúan pagos. Sin scripts de tests."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar mi reserva",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/pedidos/{{pedido_id}}/cancelar",
+            "description": "Solo demo (base_url http://localhost:3012). Copiar version y revision del carrito a carrito_version y carrito_revision. Generar un UUID v4 para pedido_clave; conservar los tres valores al reintentar la misma confirmación. Copiar data.id a pedido_id. No se efectúan pagos. Sin scripts de tests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pagos de prueba",
+      "item": [
+        {
+          "name": "Abrir checkout de prueba",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/pedidos/{{pedido_id}}/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo demo con Mercado Pago de prueba configurado. Ver docs/pagos-mercadopago.md. No usar credenciales ni tarjetas reales. El token Bearer es el de GEB, nunca el Access Token de Mercado Pago."
+          },
+          "response": []
+        },
+        {
+          "name": "Conciliar mi pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/pedidos/{{pedido_id}}/conciliar",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Solo demo con Mercado Pago de prueba configurado. Ver docs/pagos-mercadopago.md. No usar credenciales ni tarjetas reales. El token Bearer es el de GEB, nunca el Access Token de Mercado Pago."
+          },
+          "response": []
+        },
+        {
+          "name": "Webhook firmado (recorrido manual)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{base_url}}/api/webhooks/mercadopago?data.id={{mp_order_id}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-request-id",
+                "value": "{{mp_request_id}}"
+              },
+              {
+                "key": "x-signature",
+                "value": "{{mp_firma}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"order\",\n  \"live_mode\": false,\n  \"user_id\": \"{{mp_collector_id}}\",\n  \"data\": {\n    \"id\": \"{{mp_order_id}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Simulación manual de notificación Orders. Requiere firma válida de esta recepción, vendedor de prueba y una order ORDTST. No pegar Access Token ni firma secreta aquí. El backend consulta la order; el cuerpo no aprueba pagos."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "PDF",
+      "description": "Descargar usando Send and Download o guardar la respuesta como PDF. Cotización: usar IDs actuales de la instalación. Comprobante: pedido confirmado propio y Bearer GEB; nunca incluir JWT en URL.",
+      "item": [
+        {
+          "name": "Cotización profesional del armador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/api/configuraciones/pdf",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"procesadorId\": {{procesador_id}},\n  \"motherboardId\": {{motherboard_id}},\n  \"memoriaId\": {{memoria_id}},\n  \"cantidadMemorias\": 1,\n  \"modo\": \"completo\",\n  \"refrigeracion\": \"incluida\",\n  \"plataformaMemoria\": \"DDR4\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Comprobante de pedido confirmado propio",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/api/pedidos/{{pedido_id}}/pdf"
+          }
+        }
+      ]
+    }
+  ]
+}

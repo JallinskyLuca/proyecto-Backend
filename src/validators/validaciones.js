@@ -6,7 +6,7 @@ function errorValidacion(details) {
     return new ApiError(400, "Los datos enviados no son válidos", details);
 }
 
-export function validarObjeto(body, camposPermitidos) {
+function validarObjeto(body, camposPermitidos) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
         throw errorValidacion([
             {
@@ -79,7 +79,7 @@ export function validarProducto(body, { parcial = false } = {}) {
     const details = [];
     const producto = {};
     if (!parcial || Object.hasOwn(body, "nombre"))
-        producto.nombre = validarTexto(body.nombre, "nombre", 120, details);
+        producto.nombre = validarTexto(body.nombre, "nombre", 300, details);
     if (Object.hasOwn(body, "categoriaId")) {
         if (!Number.isSafeInteger(body.categoriaId) || body.categoriaId < 1)
             details.push({

@@ -1,7 +1,7 @@
 import { normalizarTexto } from "../../validators/consultaCatalogo.js";
 import { errorDatos } from "../../utils/errorDatos.js";
 import { fichaSql } from "./especificacionesSql.js";
-export { errorDatos } from "../../utils/errorDatos.js";
+import { disponibleSql } from "./disponibilidadSql.js";
 export const normalizarSql = (expression) =>
     `lower(translate(normalize(btrim(${expression}), NFC), 'ÁÉÍÓÚÜÑáéíóúüñ', 'AEIOUUNaeiouun'))`;
 export async function resolverCategoria(client, datos) {
@@ -24,7 +24,7 @@ export async function resolverCategoria(client, datos) {
     );
     return Number(rows[0].id);
 }
-export const columnasProducto = `p.id, p.nombre, p.precio, p.categoria_id, c.nombre AS categoria, p.descripcion, p.marca, p.sku, p.imagen, p.activo, p.stock, p.creado_en, p.actualizado_en, ${fichaSql} AS especificaciones`;
+export const columnasProducto = `p.id, p.nombre, p.precio, p.categoria_id, c.nombre AS categoria, p.descripcion, p.marca, p.sku, p.imagen, p.activo, p.stock, ${disponibleSql()} AS stock_disponible, p.creado_en, p.actualizado_en, p.origen - 'caracteristicas' AS origen, ${fichaSql} AS especificaciones`;
 export const mapearProducto = (row) =>
     row
         ? {
@@ -37,8 +37,11 @@ export const mapearProducto = (row) =>
               marca: row.marca,
               sku: row.sku,
               imagen: row.imagen,
+              origen: row.origen ?? null,
               activo: row.activo,
               stock: Number(row.stock),
+              stockDisponible: Number(row.stock_disponible ?? row.stock),
+              stockReservado: Number(row.stock)-Number(row.stock_disponible ?? row.stock),
               creadoEn: new Date(row.creado_en).toISOString(),
               actualizadoEn: new Date(row.actualizado_en).toISOString(),
               especificaciones: row.especificaciones ?? null,

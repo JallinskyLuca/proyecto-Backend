@@ -30,6 +30,7 @@ export async function operacionCatalogo(work) {
             ]);
         const conflictos = {
             STOCK_INSUFICIENTE: "No hay stock suficiente para esa salida",
+            STOCK_RESERVADO: "La salida consumiría unidades reservadas por pedidos pendientes",
             STOCK_EXCESIVO: "El movimiento supera el máximo de stock permitido",
             PRODUCTO_INACTIVO:
                 "Reactivá el producto antes de registrar movimientos",

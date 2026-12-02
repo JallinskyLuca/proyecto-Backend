@@ -15,7 +15,7 @@ export const normalizarTexto = (value) =>
         .trim()
         .toLowerCase()
         .replace(/[áéíóúüñ]/g, (letra) => equivalencias[letra]);
-export const ORDENES = [
+const ORDENES = [
     "id_asc",
     "id_desc",
     "nombre_asc",
